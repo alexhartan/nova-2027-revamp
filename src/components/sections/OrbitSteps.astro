@@ -12,11 +12,11 @@ const { label, steps } = Astro.props;
   aria-label={label}
   class="staged:pointer-events-none staged:sticky staged:top-0 staged:-mt-stage staged:h-stage staged:overflow-hidden staged:p-0 px-5 py-20 md:px-8"
 >
-  <div aria-hidden="true" class="staged:block absolute top-0 left-0 hidden translate-x-(--orb-x) translate-y-(--orb-y) opacity-(--shown,0)">
-    <div class="absolute -translate-1/2 scale-(--ruler-scale) mask-y-from-50% mask-y-to-100% opacity-25">
-      <Ruler class="rotate-(--ruler-turn)" />
+  <div aria-hidden="true" class="staged:block absolute top-0 left-0 hidden translate-x-(--orb-x) translate-y-(--orb-y)">
+    <div class="absolute -translate-1/2 scale-(--ruler-scale) mask-y-from-50% mask-y-to-100% opacity-(--ruled,0)">
+      <Ruler class="rotate-(--ruler-turn) opacity-25" />
     </div>
-    <div class="absolute -translate-1/2 scale-(--ruler-scale) opacity-(--geared)">
+    <div class="absolute -translate-1/2 scale-(--ruler-scale) opacity-(--geared,0)">
       <Ticks class="rotate-(--gear-turn) opacity-12" />
     </div>
   </div>

@@ -67,7 +67,7 @@ vec3 inhabit(vec3 color, vec2 q) {
   light *= uFall.y * smoothstep(0.0, 0.9, above) * (1.0 - discs.a);
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) * uView / uResolution;
   float away = length((p - vec2(0.5 * uView.x, uBurst.x)) * vec2(0.6, 1.0)) / uBurst.y;
-  vec3 burst = uBurst.z * (vec3(1.0, 0.95, 0.78) * 1.2 * exp(-away / 0.085) + vec3(1.0, 0.76, 0.30) * (0.5 * exp(-away / 0.2) + 0.08 * exp(-away / 0.7)));
+  vec3 burst = uBurst.z * (vec3(1.0, 0.95, 0.78) * 1.2 * exp(-away / 0.085) + vec3(1.0, 0.76, 0.30) * 0.5 * exp(-away / 0.2) + vec3(0.10, 0.62, 0.32) * 0.1 * exp(-away / 0.7));
   // The orb covers the discs behind it.
   discs.rgb *= 1.0 - 0.85 * uFall.z * (1.0 - discs.a) * (1.0 - smoothstep(0.92, 1.0, length(q)));
   // The discs are darker behind the header, so its white text stays readable.

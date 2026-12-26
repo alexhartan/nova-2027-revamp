@@ -9,13 +9,15 @@ export const bindCarousel = (section: HTMLElement, orb: Orb) => {
   orb.steps = steps.length;
 
   return () => {
-    const { focus, gearAngle, geared, landed, middle, middleY, radius, reach, rulerAngle, shown } = orb;
+    const { focus, gearAngle, geared, landed, middle, middleY, radius, reach, ruled, rulerAngle, shown } = orb;
     section.style.setProperty('--orb-x', `${middle.toFixed(1)}px`);
     section.style.setProperty('--orb-y', `${middleY.toFixed(1)}px`);
     section.style.setProperty('--reach', `${reach.toFixed(1)}px`);
     section.style.setProperty('--shown', shown.toFixed(3));
     section.style.setProperty('--ruler-scale', (radius / RULED_RADIUS).toFixed(4));
     section.style.setProperty('--ruler-turn', `${rulerAngle.toFixed(3)}deg`);
+    section.style.setProperty('--fade', orb.plunge.fade.toFixed(3));
+    section.style.setProperty('--ruled', ruled.toFixed(3));
     section.style.setProperty('--geared', geared.toFixed(3));
     section.style.setProperty('--gear-turn', `${gearAngle.toFixed(3)}deg`);
     steps.forEach((element, i) => {

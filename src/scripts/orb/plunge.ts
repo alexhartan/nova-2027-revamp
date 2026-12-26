@@ -1,10 +1,10 @@
 import { mix, smoothstep } from '../scene/math';
 import { Momentum } from '../scene/momentum';
 
-// Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and leave at the top.
+// Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and fade out.
 const FAREWELL_SCREENS = 0.35;
 const FALL_SCREENS = 0.9;
-const PASS_SCREENS = 1.65;
+const PASS_SCREENS = 1;
 const SHOCK_SCREENS = 0.7;
 export const PLUNGE_SCREENS = FAREWELL_SCREENS + FALL_SCREENS + PASS_SCREENS;
 
@@ -59,6 +59,11 @@ export class Plunge {
 
   get burst() {
     return smoothstep(0, 0.1, this.shock) * (1 - smoothstep(0.12, 0.85, this.shock));
+  }
+
+  // Starts at the impact, slowly at first, and ends with the page.
+  get fade() {
+    return 1 - Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1) ** 2;
   }
 
   get nearing() {

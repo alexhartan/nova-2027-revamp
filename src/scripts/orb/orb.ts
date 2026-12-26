@@ -2,6 +2,7 @@ import { mix, smoothstep } from '../scene/math';
 import { Momentum } from '../scene/momentum';
 import { Dawn } from '../sunrise/dawn';
 import { settings } from './controls';
+import { Flywheel } from './flywheel';
 import { Plunge, PLUNGE_SCREENS } from './plunge';
 
 const ZOOM_EASE = 1.35;
@@ -33,6 +34,10 @@ const RULER_ANGLE = 15;
 // Turn of the ticks for each screen of scroll. A faster turn makes the ticks look still, because they are only one degree apart.
 const GEAR_ANGLE = 24;
 const GEAR_END = 0.12;
+// Seconds after the steps start to appear: first the ticks, then the ruler.
+const TICKS_DELAY = 0.7;
+const RULER_DELAY = 1.1;
+const RING_SECONDS = 0.7;
 
 const UPRIGHT_RADIUS = 0.2;
 const UPRIGHT_RADIUS_NARROW = 0.33;
@@ -84,6 +89,8 @@ export class Orb extends Dawn {
   private screens = 0;
   private departure = new Momentum(VOYAGE_PACE);
   private reveal = 0;
+  private staged = 0;
+  private gear = new Flywheel();
   private wheel = new Momentum(1, SNAP);
 
   constructor() {
@@ -168,13 +175,21 @@ export class Orb extends Dawn {
     return Math.sign(this.stepAngle) * RULER_ANGLE * (this.step - this.swing / STEP_ANGLE);
   }
 
-  // The ticks turn against the ruler, in a straight line with the scroll.
+  // The ticks turn against the ruler and follow the scroll with a little inertia.
   get gearAngle() {
-    return -Math.sign(this.stepAngle) * GEAR_ANGLE * this.scrolled * this.screens;
+    return -Math.sign(this.stepAngle) * GEAR_ANGLE * this.gear.place;
   }
 
   get geared() {
-    return 1 - smoothstep(0, GEAR_END, this.voyage);
+    return this.ringed(TICKS_DELAY) * (1 - smoothstep(0, GEAR_END, this.voyage));
+  }
+
+  get ruled() {
+    return this.ringed(RULER_DELAY);
+  }
+
+  private ringed(delay: number) {
+    return this.shown * smoothstep(delay, delay + RING_SECONDS, this.staged);
   }
 
   private get swing() {
@@ -211,6 +226,8 @@ export class Orb extends Dawn {
     this.wheel.jumpTo(this.focus);
     super.jumpTo(scrolled);
     this.reveal = this.journey > this.arrived ? 1 : 0;
+    this.staged = this.reveal * (RULER_DELAY + RING_SECONDS);
+    this.gear.jumpTo(scrolled * this.screens);
   }
 
   override advance(step: number) {
@@ -219,6 +236,8 @@ export class Orb extends Dawn {
     this.plunge.follow(this.plunged, step);
     const pace = this.journey > this.arrived ? 1 : -HIDE_SPEED;
     this.reveal = Math.min(Math.max(this.reveal + (step * pace) / REVEAL_SECONDS, 0), 1);
+    this.staged = Math.min(Math.max(this.staged + step * pace, 0), RULER_DELAY + RING_SECONDS);
+    this.gear.follow(this.scrolled * this.screens, step);
     this.spun = (this.spun + step * settings.spin) % SPIN_LOOP;
     const full = smoothstep(FILL_START, 1, this.journey);
     this.fill = Math.min(this.fill + (full - this.fill) * (1 - Math.exp(-step * FILL_RATE)), full);

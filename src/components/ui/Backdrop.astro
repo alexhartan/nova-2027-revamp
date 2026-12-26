@@ -6,7 +6,7 @@ interface Props {
 const { scene } = Astro.props;
 ---
 
-<div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+<div class="pointer-events-none absolute inset-0 overflow-hidden opacity-(--fade,1)" aria-hidden="true">
   <div class="motion-safe:not-noscript:not-in-data-static:hidden">
     <slot />
   </div>
