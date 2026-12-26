@@ -4,7 +4,7 @@ import { Momentum } from '../scene/momentum';
 // Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and fade out.
 const FAREWELL_SCREENS = 0.35;
 const FALL_SCREENS = 0.9;
-const PASS_SCREENS = 1;
+const PASS_SCREENS = 0.5;
 const SHOCK_SCREENS = 0.7;
 export const PLUNGE_SCREENS = FAREWELL_SCREENS + FALL_SCREENS + PASS_SCREENS;
 
