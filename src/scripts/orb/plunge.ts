@@ -1,7 +1,8 @@
 import { mix, smoothstep } from '../scene/math';
 import { Momentum } from '../scene/momentum';
+import { Flywheel } from './flywheel';
 
-// Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and fade out.
+// Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and dissolve in white light.
 const FAREWELL_SCREENS = 0.35;
 const FALL_SCREENS = 0.9;
 const PASS_SCREENS = 0.5;
@@ -9,6 +10,8 @@ const SHOCK_SCREENS = 0.7;
 export const PLUNGE_SCREENS = FAREWELL_SCREENS + FALL_SCREENS + PASS_SCREENS;
 
 const PACE = 2.6;
+const FLOOD_GRIP = 8;
+const FLOOD_EASE = 1.25;
 const SHRUNK = 0.11;
 const SETTLED = 0.75;
 const SETTLE_REST = 4;
@@ -20,6 +23,7 @@ const RUSH = 0.85;
 
 export class Plunge {
   private momentum = new Momentum(PACE);
+  private light = new Flywheel(FLOOD_GRIP);
 
   private get position() {
     return this.momentum.journey * PLUNGE_SCREENS;
@@ -61,9 +65,13 @@ export class Plunge {
     return smoothstep(0, 0.1, this.shock) * (1 - smoothstep(0.12, 0.85, this.shock));
   }
 
-  // Starts at the impact, slowly at first, and ends with the page.
-  get fade() {
-    return 1 - Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1) ** 2;
+  // White light spreads from the impact, slowly at first, and fills the screen at the end of the page.
+  get flood() {
+    return Math.min(this.light.place, 1) ** FLOOD_EASE;
+  }
+
+  private get passed() {
+    return Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1);
   }
 
   get nearing() {
@@ -72,10 +80,12 @@ export class Plunge {
 
   jumpTo(scrolled: number) {
     this.momentum.jumpTo(scrolled);
+    this.light.jumpTo(this.passed);
   }
 
   follow(scrolled: number, step: number) {
     this.momentum.follow(scrolled, step);
+    this.light.follow(this.passed, step);
   }
 
   place(x: number, y: number, radius: number, largest: number, width: number, height: number) {

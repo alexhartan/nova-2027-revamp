@@ -16,7 +16,6 @@ export const bindCarousel = (section: HTMLElement, orb: Orb) => {
     section.style.setProperty('--shown', shown.toFixed(3));
     section.style.setProperty('--ruler-scale', (radius / RULED_RADIUS).toFixed(4));
     section.style.setProperty('--ruler-turn', `${rulerAngle.toFixed(3)}deg`);
-    section.style.setProperty('--fade', orb.plunge.fade.toFixed(3));
     section.style.setProperty('--ruled', ruled.toFixed(3));
     section.style.setProperty('--geared', geared.toFixed(3));
     section.style.setProperty('--gear-turn', `${gearAngle.toFixed(3)}deg`);

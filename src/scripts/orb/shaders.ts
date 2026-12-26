@@ -25,6 +25,8 @@ uniform vec3 uFall;
 // Height on the screen, size and strength of the impact.
 uniform vec3 uBurst;
 uniform float uWhirl;
+// White light that fills the screen from the impact.
+uniform float uFlood;
 
 float corona(vec2 q, float altitude) {
   float turns = atan(-q.y, q.x) / TAU;
@@ -72,7 +74,11 @@ vec3 inhabit(vec3 color, vec2 q) {
   discs.rgb *= 1.0 - 0.85 * uFall.z * (1.0 - discs.a) * (1.0 - smoothstep(0.92, 1.0, length(q)));
   // The discs are darker behind the header, so its white text stays readable.
   discs.rgb *= mix(0.4, 1.0, smoothstep(20.0, 150.0, p.y));
-  return 1.0 - (1.0 - discs.rgb) * (1.0 - body * uFall.z * (1.0 - discs.a)) * (1.0 - min(light + burst, 1.0));
+  color = 1.0 - (1.0 - discs.rgb) * (1.0 - body * uFall.z * (1.0 - discs.a)) * (1.0 - min(light + burst, 1.0));
+  // It reaches the corners last and goes from mint to white, so the dark never turns gray.
+  float far = length(p - vec2(0.5 * uView.x, uBurst.x)) / length(uView * vec2(0.5, 1.0));
+  float lit = smoothstep(0.0, 1.0, uFlood * 1.25 - 0.25 * min(far, 1.0));
+  return mix(color, vec3(1.0), pow(vec3(lit), mix(vec3(2.6, 0.95, 1.55), vec3(1.0), lit * lit)));
 }`);
 
 export const starShader = `#version 300 es

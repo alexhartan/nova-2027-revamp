@@ -78,6 +78,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   const fall = sky.uniform('uFall');
   const whirl = sky.uniform('uWhirl');
   const impact = sky.uniform('uBurst');
+  const flood = sky.uniform('uFlood');
   sky.use();
   gl.uniform1i(sky.uniform('uDiscs'), DISCS_UNIT);
 
@@ -87,6 +88,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
+    gl.uniform1f(flood, plunge.flood);
     if (fallen <= 0) return;
 
     const surface = plunge.surface(height, radius);

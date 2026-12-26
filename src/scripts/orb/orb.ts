@@ -67,6 +67,8 @@ const DOCKED_SHINE = { x: 0.44, y: -0.17, size: 0.75 };
 const ASIDE_END = 0.2;
 const CLEARANCE = 0.48;
 const SHINE_LIMIT = 0.8;
+// The header turns dark when the white light reaches it.
+const DAYLIGHT_FLOOD = 0.52;
 
 export interface Berth {
   x: number;
@@ -95,6 +97,10 @@ export class Orb extends Dawn {
 
   constructor() {
     super(GLIDE_PACE);
+  }
+
+  override get daylight() {
+    return this.plunge.flood > DAYLIGHT_FLOOD;
   }
 
   get focus() {
