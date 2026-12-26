@@ -112,19 +112,21 @@ uniform vec3 uOrb;
 uniform float uImage;
 out vec4 outColor;
 
-// Light on fine circular grooves: it shines where the groove lies across the line between lamp and eye.
-float groove(vec3 along, vec3 toEye, vec3 lamp, float sharpness) {
-  float t = dot(along, normalize(toEye + normalize(lamp)));
-  float spread = t * t * sharpness;
-  return 0.6 * exp(-spread) + 0.4 / (1.0 + 1.6 * spread);
+// Two soft rays of light cross in the middle, like the shine on a DVD. They get wider with the distance from the middle.
+const vec2 RAYS = vec2(sin(radians(18.0)), cos(radians(18.0)));
+
+float shine(vec2 outward) {
+  vec2 across = outward.x * RAYS.y + vec2(-1.0, 1.0) * outward.y * RAYS.x;
+  vec2 spread = across * across / 0.011;
+  return dot(0.36 * exp(-2.4 * spread) + 0.42 / (1.0 + 1.3 * spread) + 0.15 * exp(-0.09 * spread), vec2(1.0, 0.9));
 }
 
 // From the darkest to the brightest green of the discs.
 vec3 greens(float light) {
   vec3 c = mix(DEEP, PINE, smoothstep(0.0, 0.25, light));
-  c = mix(c, JADE, smoothstep(0.2, 0.52, light));
-  c = mix(c, LEAF, smoothstep(0.48, 0.8, light));
-  return mix(c, GLINT, smoothstep(0.78, 1.1, light));
+  c = mix(c, JADE, smoothstep(0.15, 0.62, light));
+  c = mix(c, LEAF, smoothstep(0.45, 0.98, light));
+  return mix(c, GLINT, smoothstep(0.8, 1.25, light));
 }
 
 float gapsUpTo(float rings) {
@@ -135,13 +137,13 @@ float gapsUpTo(float rings) {
 vec3 mirrorOrb(vec2 p) {
   float above = max((uEye.y - uOrb.y) / uEye.z - vAt.y, 0.0) * uEye.z / uOrb.z;
   vec2 q = (p - uOrb.xy) / uOrb.z - vec2(0.0, 2.0 * above);
-  float blur = 1.3 + 0.16 * above;
+  float blur = 1.0 + 0.12 * above;
   vec2 soft = q / (blur * vec2(1.0, 1.7));
   float under = max(q.y, 0.0);
   float scatter = blur + 0.11 * under;
   float streak = q.x / scatter;
-  vec3 image = vec3(0.72, 1.0, 0.80) * 0.9 * exp(-dot(soft, soft)) / blur;
-  image += GOLD * 0.8 * exp(-streak * streak - under / 8.0) * smoothstep(-1.0, 4.0, q.y) / scatter;
+  vec3 image = vec3(0.72, 1.0, 0.80) * 1.1 * exp(-dot(soft, soft)) / blur;
+  image += GOLD * 0.95 * exp(-streak * streak - under / 8.0) * smoothstep(-1.0, 4.0, q.y) / scatter;
   return image * uImage;
 }
 
@@ -154,44 +156,38 @@ void main() {
   float footprint = max(length(slope), 1e-5);
   float fromEdge = max(min(vRadius - vRing.x, vRing.y - vRadius), 0.0);
 
-  // All discs share the same light, so the bright rays run across them like on a DVD.
-  float ahead = exp(-pow(outward.x / 0.42, 2.0));
-  float aside = exp(-pow((abs(outward.x) - 1.0) / 0.28, 2.0));
-  float grazing = pow(1.0 - toEye.y, 5.0);
+    float grazing = pow(1.0 - toEye.y, 5.0);
+  float light = 0.05 + 0.82 * shine(outward);
   vec3 color;
 
   if (vFace == 0) {
-    vec3 along = vec3(-outward.y, 0.0, outward.x);
-    float light = 0.02 + 0.10 * exp(-abs(below) / 0.12);
-    light += 0.78 * groove(along, toEye, vec3(0.0, 0.5, -1.0), 900.0);
-    light += 0.34 * groove(along, toEye, vec3(0.0, 0.5, -1.0), 60.0);
-    light += 0.66 * groove(along, toEye, vec3(-1.0, 0.7, -0.75), 170.0);
-    light += 0.50 * groove(along, toEye, vec3(1.0, 0.6, -0.45), 90.0);
-    light += 0.40 * groove(along, toEye, vec3(0.7, 0.5, -1.4), 700.0);
-    light += 0.42 * aside;
+    light += 0.10 * exp(-abs(below) / 0.12);
     // A lifted ring catches more light.
     light *= 1.0 + 5.0 * vRing.z;
     color = greens(light);
     color += grazing * mix(LEAF, vec3(1.0), 0.4) * 0.4 * energy(1.5 * abs(below) + 0.05);
     color += mirrorOrb(p);
     float line = max(1.2 * footprint, 0.0011);
-    color += LEAF * 0.35 * (1.0 - smoothstep(0.5 * line, 1.3 * line, fromEdge)) * (1.0 - vShut);
+    color *= 1.0 + 0.5 * (1.0 - smoothstep(0.5 * line, 1.3 * line, fromEdge)) * (1.0 - vShut);
   } else {
     float facing = max(dot(vFace == 1 ? outward : -outward, toEye.xz), 0.0);
     float depth = clamp((vRing.z - vAt.y) / THICKNESS, 0.0, 1.0);
-    color = LEAF * mix(0.34, 0.1, depth) * (0.4 + 0.6 * facing) * (0.7 + 0.5 * ahead);
-    color += beneath(vRadius) * (0.25 + 0.45 * depth * depth);
+    // The light comes from above, so a wall is always darker than the top next to it. In the distance the two become one.
+    color = greens(light) * mix(mix(0.32, 0.08, depth) * (0.5 + 0.5 * facing), 1.0, vShut);
+    color += (beneath(vRadius) - SHADE) * (0.1 + 0.35 * depth * depth) * (1.0 - vShut);
   }
 
-  color += spill(abs(below)) * (below > 0.0 ? 1.0 : 0.5) * (vFace == 0 ? 1.0 : 0.6);
+  // Away from the edge the golden light takes the green of the discs.
+  vec3 tint = mix(vec3(1.0), vec3(0.22, 0.80, 0.90), smoothstep(0.01, 0.07, abs(below)));
+  color += spill(abs(below)) * tint * (below > 0.0 ? 1.0 : 0.5) * (vFace == 0 ? 1.0 : mix(0.2, 1.0, vShut));
   // The impact lights the discs around it in gold.
-  float lamp = uImpact.y * exp(-vRadius / 0.28);
+  float lamp = uImpact.y * exp(-vRadius / 0.2);
   color *= mix(vec3(1.0), vec3(1.25, 0.98, 0.34), min(1.3 * lamp, 1.0));
-  color += LEAF * GOLD * (0.35 * uImpact.z * exp(-vRadius / 0.05) + 0.8 * lamp);
-  color += GOLD * vRing.w * uImpact.x * (vFace == 0 ? 0.05 + 0.9 * exp(-fromEdge / (0.08 * PITCH)) : 0.4);
+  color += LEAF * GOLD * (0.35 * uImpact.z * exp(-vRadius / 0.05) + 0.8 * lamp * lamp + 0.15 * lamp);
+  color += GOLD * vRing.w * uImpact.x * (vFace == 0 ? 0.05 + 0.9 * exp(-fromEdge / (0.08 * PITCH)) : 0.12);
   float gaps = (gapsUpTo((vRadius + 0.6 * footprint) / PITCH) - gapsUpTo((vRadius - 0.6 * footprint) / PITCH)) * PITCH / (1.2 * footprint);
-  if (vFace == 0) color = mix(color, beneath(vRadius) + spill(abs(below)), gaps * min(3.0 * vShut, 1.0));
-  color = mix(color, 1.0 - exp(-1.3 * color), smoothstep(0.4, 1.0, max(color.r, max(color.g, color.b))));
+  color = mix(color, beneath(vRadius) + spill(abs(below)), gaps * min(3.0 * vShut, 1.0));
+  color = mix(color, 1.0 - exp(-1.8 * color), smoothstep(0.5, 1.2, max(color.r, max(color.g, color.b))));
   outColor = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, step(vAt.z, 0.0));
 }`;
 
