@@ -30,6 +30,9 @@ const STEP_ANGLE = 22.5;
 const STEP_ANGLE_LIMIT = 34;
 const ROOMY_RADIUS = 180;
 const RULER_ANGLE = 15;
+// Turn of the ticks for each screen of scroll. A faster turn makes the ticks look still, because they are only one degree apart.
+const GEAR_ANGLE = 24;
+const GEAR_END = 0.12;
 
 const UPRIGHT_RADIUS = 0.2;
 const UPRIGHT_RADIUS_NARROW = 0.33;
@@ -78,6 +81,7 @@ export class Orb extends Dawn {
   findDock: (() => Berth) | undefined;
   dock: Berth | undefined;
   private closing = 0;
+  private screens = 0;
   private departure = new Momentum(VOYAGE_PACE);
   private reveal = 0;
   private wheel = new Momentum(1, SNAP);
@@ -164,6 +168,15 @@ export class Orb extends Dawn {
     return Math.sign(this.stepAngle) * RULER_ANGLE * (this.step - this.swing / STEP_ANGLE);
   }
 
+  // The ticks turn against the ruler, in a straight line with the scroll.
+  get gearAngle() {
+    return -Math.sign(this.stepAngle) * GEAR_ANGLE * this.scrolled * this.screens;
+  }
+
+  get geared() {
+    return 1 - smoothstep(0, GEAR_END, this.voyage);
+  }
+
   private get swing() {
     return FAN_ANGLE * (1 - this.reveal) ** 3 - LEAVE_ANGLE * this.leaving;
   }
@@ -186,6 +199,7 @@ export class Orb extends Dawn {
 
   override resize(width: number, height: number, horizon: number, runway: number) {
     this.dock = this.findDock?.();
+    this.screens = runway / height;
     this.closing = this.dock && runway > height ? (CLOSING_SCREENS * height) / runway : 0;
     super.resize(width, height, horizon, runway);
   }
