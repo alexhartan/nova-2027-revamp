@@ -1,5 +1,6 @@
 import { ease, mix, smoothstep } from '../scene/math';
 import { Momentum } from '../scene/momentum';
+import { settings } from './controls';
 import { Flywheel } from './flywheel';
 
 // Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and dissolve in white light.
@@ -27,7 +28,6 @@ const RUSH = 0.85;
 const LANDING = 3;
 // The camera sinks to the surface until it sees the discs only from the side.
 const SINK = 1.7;
-const ZOOM = 2;
 
 export class Plunge {
   private momentum = new Momentum(PACE);
@@ -111,7 +111,7 @@ export class Plunge {
 
   // The camera zooms in on the impact.
   get zoom() {
-    return mix(1, ZOOM, ease(this.aftermath));
+    return mix(1, settings.zoom, ease(this.aftermath));
   }
 
   // The light behind the statement goes out.

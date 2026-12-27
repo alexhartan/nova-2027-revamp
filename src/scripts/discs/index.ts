@@ -1,11 +1,13 @@
+import { settings } from '../orb/controls';
 import type { Orb } from '../orb/orb';
 import { compile, createTexture, type Program } from '../scene/gl';
 import { mix, smoothstep } from '../scene/math';
-import { frontOf, RIM, RINGS, THICKNESS, writeRipple } from './ripple';
+import { buildOf, frontOf, MOST_RINGS, RIM, writeRipple } from './ripple';
 import { hazeShader, hazeVertexShader, ringFragmentShader, ringVertexShader, SEGMENTS } from './shaders';
 
 const DISCS_UNIT = 9;
 const SAMPLES = 4;
+const THICKNESS = 0.0045;
 // The camera moves with the orb. It sees the discs from high above when they are far below the middle of the screen, and from the side when the screen is white.
 const EYE_LEVEL = 0.062;
 const EYE_CLIMB = 0.42;
@@ -68,7 +70,7 @@ const focusOf = ({ height, width }: Orb) => Math.min(height * FOCUS_TALL, width 
 const lookAt = (orb: Orb) => {
   const surface = orb.plunge.surface(orb.height, orb.radius);
   const focus = focusOf(orb);
-  const eye = (EYE_LEVEL + (EYE_CLIMB * Math.max(surface - orb.height / 2, 0)) / focus) * orb.plunge.hover;
+  const eye = (EYE_LEVEL + (EYE_CLIMB * Math.max(surface - orb.height / 2, 0)) / focus) * settings.cameraHeight * orb.plunge.hover;
   return { surface, focus, eye: Math.max(eye, EYE_LOWEST) };
 };
 
@@ -81,7 +83,9 @@ export const sighted = (orb: Orb) => {
 export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb: Orb) => {
   const [haze, ring] = await Promise.all([compile(gl, hazeVertexShader, hazeShader), compile(gl, ringVertexShader, ringFragmentShader)]);
   const target = createTarget(gl);
-  const rings = new Float32Array(RINGS * 4);
+  const rings = new Float32Array(MOST_RINGS * 4);
+  let clock = 0;
+  let phase = 0;
   const share = ({ uniform }: Program) => ({
     view: uniform('uView'),
     eye: uniform('uEye'),
@@ -89,12 +93,15 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     impact: uniform('uImpact'),
     thin: uniform('uThin'),
     zoom: uniform('uZoom'),
+    glow: uniform('uGlow'),
+    build: uniform('uBuild'),
   });
   const scenery = [haze, ring].map((program) => ({ program, at: share(program) }));
   const resolution = haze.uniform('uResolution');
   const places = ring.uniform('uRings');
   const ball = ring.uniform('uOrb');
   const image = ring.uniform('uImage');
+  const shine = ring.uniform('uShine');
   const fall = sky.uniform('uFall');
   const whirl = sky.uniform('uWhirl');
   const impact = sky.uniform('uBurst');
@@ -107,6 +114,8 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   return () => {
     const { depth, height, middle, middleY, plunge, radius, submerged, time, tremor, width } = orb;
     const { burst, fallen, glow, nearing, shock, trail, zoom } = plunge;
+    phase += (time - clock) * settings.waveSpeed;
+    clock = time;
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
@@ -118,9 +127,11 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     const focus = wide * zoom;
     gl.uniform2f(closeUp, zoom, (surface - middleY + tremor.y) / radius);
     const hole = (Math.sqrt(1 - Math.min(Math.max(depth, -1), 0) ** 2) * radius) / focus;
-    writeRipple(rings, hole, eye, shock, time);
-    gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst);
-    const drop = eye + THICKNESS - rings[RINGS * 4 - 2]!;
+    const build = buildOf(settings.discs, settings.discGap / 100);
+    const thickness = THICKNESS * settings.discThickness;
+    writeRipple(rings, build, hole, eye * settings.waveHeight, shock, phase);
+    gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst * settings.impactLight);
+    const drop = eye + thickness - rings[build.count * 4 - 2]!;
     const nearest = surface + focus * (drop / (1 - RIM) - eye);
 
     target.begin();
@@ -130,16 +141,19 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
       gl.uniform4f(at.eye, width / 2, surface, focus, eye);
       gl.uniform1f(at.thin, mix(1, THINNED, nearing) + FAR_GLOW * glow + FLARE * burst);
       gl.uniform1f(at.zoom, zoom);
+      gl.uniform1f(at.glow, settings.surfaceGlow);
+      gl.uniform3f(at.build, build.pitch, build.gap, thickness);
       gl.uniform1f(at.front, frontOf(shock));
-      gl.uniform3f(at.impact, smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), burst, nearing);
+      gl.uniform3f(at.impact, settings.impactLight * smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), settings.impactLight * burst, nearing);
     }
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     if (fallen > DISCS_START && nearest > 0) {
       gl.uniform4fv(places, rings);
       gl.uniform3f(ball, middle - tremor.x, surface + (middleY - tremor.y - surface) * zoom, radius * zoom);
-      gl.uniform1f(image, nearing * trail);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, RINGS * 2);
+      gl.uniform1f(image, nearing * trail * settings.reflection);
+      gl.uniform1f(shine, settings.discShine);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, build.count * 2);
     }
     haze.use();
     gl.uniform2f(resolution, gl.drawingBufferWidth, gl.drawingBufferHeight);

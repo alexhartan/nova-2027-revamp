@@ -1,4 +1,4 @@
-import { GAP, PITCH, RIM, RINGS, THICKNESS } from './ripple';
+import { MOST_RINGS, RIM } from './ripple';
 
 export const SEGMENTS = 240;
 
@@ -14,12 +14,12 @@ uniform vec3 uImpact;
 uniform float uThin;
 // The glow gets larger with the discs when the camera zooms in.
 uniform float uZoom;
+uniform float uGlow;
+// Distance between two rings, share of it that is gap, thickness of a ring.
+uniform vec3 uBuild;
 
 const float RIM = ${RIM.toFixed(4)};
 const float TAU = 6.2831853;
-const float THICKNESS = ${THICKNESS.toFixed(4)};
-const float PITCH = ${PITCH.toFixed(6)};
-const float GAP = ${GAP.toFixed(4)};
 const vec3 LEAF = vec3(0.60, 0.92, 0.66);
 const vec3 PINE = vec3(0.024, 0.205, 0.118);
 const vec3 FERN = vec3(0.095, 0.490, 0.290);
@@ -49,7 +49,7 @@ float frontAt(float x) {
   float across = (x - uEye.x) / uEye.z;
   float spread = 1.0 + across * across;
   float nearest = (1.0 - sqrt(max(1.0 - spread * (1.0 - RIM * RIM), 0.0))) / spread;
-  return uEye.y - uEye.z * (uEye.w - (uEye.w + THICKNESS) / nearest);
+  return uEye.y - uEye.z * (uEye.w - (uEye.w + uBuild.z) / nearest);
 }
 
 // Yellow light above the far edge that turns green and then dark green, by distance in screen heights.
@@ -57,7 +57,8 @@ vec3 energy(float e) {
   float near = clamp(1.0 - e / 0.66, 0.0, 1.0);
   vec3 c = vec3(0.0, 0.018, 0.014) * smoothstep(1.05, 0.6, e);
   c += vec3(0.973, 0.982, 0.480) * pow(vec3(near), vec3(2.85, 1.45, 1.12));
-  return mix(c, HOT, 0.6 * smoothstep(0.02, -0.01, e));
+  c = mix(c, HOT, 0.6 * smoothstep(0.02, -0.01, e));
+  return 1.0 - pow(max(1.0 - c, 0.0), vec3(uGlow));
 }
 
 // The discs float in the same glow. It gets brighter as the camera sinks to the discs.
@@ -67,7 +68,7 @@ vec3 underglow(float below) {
 
 // The same light spills over the edge onto the discs.
 vec3 spill(float below) {
-  return (HOT * 0.9 * exp(-below / 0.012) + LIME * (0.5 * exp(-below / 0.04) + 0.22 * exp(-below / 0.13))) * mix(0.75, 1.0, uImpact.y);
+  return uGlow * (HOT * 0.9 * exp(-below / 0.012) + LIME * (0.5 * exp(-below / 0.04) + 0.22 * exp(-below / 0.13))) * mix(0.75, 1.0, uImpact.y);
 }
 
 // Between and below the discs it is dark until the wave drives golden light through.
@@ -80,7 +81,8 @@ vec3 beneath(float radius) {
 `;
 
 export const ringVertexShader = `${view}
-uniform vec4 uRings[${RINGS}];
+const int RINGS = ${MOST_RINGS};
+uniform vec4 uRings[RINGS];
 out vec3 vAt;
 out float vRadius;
 out float vShut;
@@ -89,7 +91,6 @@ flat out vec4 vRing;
 
 const float NEAR = 0.04;
 const float FAR = 2.2;
-const int RINGS = ${RINGS};
 
 void main() {
   int side = gl_VertexID % 2;
@@ -104,7 +105,7 @@ void main() {
   vShut = next > vRing.y ? 1.0 - smoothstep(1.4, 3.0, seen) : 0.0;
   float outer = mix(vRing.y, next, vShut);
   vRadius = vFace == 0 ? (side == 0 ? vRing.x : outer) : (vFace == 1 ? outer : vRing.x);
-  float height = vRing.z - (vFace == 0 || side == 0 ? 0.0 : THICKNESS);
+  float height = vRing.z - (vFace == 0 || side == 0 ? 0.0 : uBuild.z);
   vAt = vec3(sin(turn) * vRadius, height, -cos(turn) * vRadius);
   float depth = 1.0 + vAt.z;
   vec2 p = vec2(uEye.x * depth + uEye.z * vAt.x, (uEye.y - uEye.z * uEye.w) * depth + uEye.z * (uEye.w - height));
@@ -123,6 +124,7 @@ flat in vec4 vRing;
 uniform vec3 uOrb;
 // Strength of the reflection.
 uniform float uImage;
+uniform float uShine;
 out vec4 outColor;
 
 // Two soft rays of light cross in the middle, like the shine on a DVD. Behind the middle they are wide and faint.
@@ -141,13 +143,13 @@ vec3 surface(vec2 outward) {
   float behind = smoothstep(-0.35, 0.35, outward.y);
   float ahead = 0.95 * smoothstep(0.42, 0.88, x) + 0.42 * exp(-pow((x - 0.15) / 0.075, 2.0));
   float zones = mix(ahead, 0.42 + 0.48 * smoothstep(0.3, 1.0, x), behind);
-  float light = shine(outward, behind);
+  float light = uShine * shine(outward, behind);
   vec3 c = mix(PINE, FERN, min(zones + 0.9 * smoothstep(0.08, 0.55, light) * (1.0 - behind), 1.0));
   return mix(c, MIST, mix(smoothstep(0.3, 1.05, light), light, behind));
 }
 
 float gapsUpTo(float rings) {
-  return floor(rings) * GAP + max(fract(rings) - 1.0 + GAP, 0.0);
+  return floor(rings) * uBuild.y + max(fract(rings) - 1.0 + uBuild.y, 0.0);
 }
 
 // The frosted surface scatters the orb and its trail: the farther away they are, the softer they look.
@@ -185,12 +187,12 @@ void main() {
     color *= 1.0 + 0.2 * (1.0 - smoothstep(0.5 * line, 1.3 * line, fromEdge)) * (1.0 - vShut);
   } else {
     float facing = max(dot(vFace == 1 ? outward : -outward, toEye.xz), 0.0);
-    float depth = clamp((vRing.z - vAt.y) / THICKNESS, 0.0, 1.0);
+    float depth = clamp((vRing.z - vAt.y) / uBuild.z, 0.0, 1.0);
     // The light comes from above, so a wall is always darker than the top next to it. In the distance the two become one.
     color = surface(outward) * mix(mix(0.32, 0.08, depth) * (0.5 + 0.5 * facing), 1.0, vShut);
     color += (beneath(vRadius) - SHADE) * (0.1 + 0.35 * depth * depth) * (1.0 - vShut);
     // The front edge melts into the glow below.
-    if (vFace == 1 && vRing.y > RIM - 0.5 * PITCH) color = mix(surface(outward), underglow(0.0), smoothstep(0.0, 0.9, depth));
+    if (vFace == 1 && vRing.y > RIM - 0.5 * uBuild.x) color = mix(surface(outward), underglow(0.0), smoothstep(0.0, 0.9, depth));
   }
 
   // Away from the edge the golden light takes the green of the discs.
@@ -200,8 +202,8 @@ void main() {
   float lamp = uImpact.y * exp(-vRadius / 0.27);
   color *= mix(vec3(1.0), vec3(1.25, 0.98, 0.34), min(1.3 * lamp, 1.0));
   color += LEAF * GOLD * (0.35 * uImpact.z * exp(-vRadius / 0.05) + 0.8 * lamp * lamp + 0.15 * lamp);
-  color += GOLD * vRing.w * uImpact.x * (vFace == 0 ? 0.05 + 0.9 * exp(-fromEdge / (0.08 * PITCH)) : 0.12);
-  float gaps = (gapsUpTo((vRadius + 0.6 * footprint) / PITCH) - gapsUpTo((vRadius - 0.6 * footprint) / PITCH)) * PITCH / (1.2 * footprint);
+  color += GOLD * vRing.w * uImpact.x * (vFace == 0 ? 0.05 + 0.9 * exp(-fromEdge / (0.08 * uBuild.x)) : 0.12);
+  float gaps = (gapsUpTo((vRadius + 0.6 * footprint) / uBuild.x) - gapsUpTo((vRadius - 0.6 * footprint) / uBuild.x)) * uBuild.x / (1.2 * footprint);
   color = mix(color, beneath(vRadius) + spill(abs(below)), gaps * min(3.0 * vShut, 1.0));
   color = mix(color, 1.0 - exp(-1.8 * color), smoothstep(0.5, 1.2, max(color.r, max(color.g, color.b))));
   outColor = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, step(vAt.z, 0.0));

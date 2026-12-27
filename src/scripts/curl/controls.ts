@@ -2,7 +2,7 @@ import { controls as orb } from '../orb/controls';
 import type { ControlGroup } from '../scene/controls';
 import { controls as waves } from '../waves/controls';
 
-const legends = ['Waves', 'Light', 'Orb'];
+const legends = ['Waves', 'Light', 'Orb', 'Surface'];
 
 export const controls: ControlGroup[] = legends.map((legend) => ({
   legend,

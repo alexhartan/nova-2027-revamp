@@ -1,6 +1,7 @@
 import { display } from './controls';
 
 const SAVED_NOTICE = 1600;
+const FOLDS_KEY = 'controls:folds';
 
 const visit = () => sessionStorage;
 const device = () => localStorage;
@@ -67,5 +68,12 @@ export const bindPanel = (panel: HTMLDetailsElement, targets: Record<string, num
     clearTimeout(notice);
     notice = window.setTimeout(() => delete save.dataset.saved, SAVED_NOTICE);
   });
+  const folds = [...form.querySelectorAll<HTMLDetailsElement>('[data-fold]')];
+  const unfolded = recall(visit, FOLDS_KEY);
+  for (const fold of folds) {
+    const name = fold.dataset.fold ?? '';
+    fold.open = unfolded[name] === true;
+    fold.addEventListener('toggle', () => remember(visit, FOLDS_KEY, { ...recall(visit, FOLDS_KEY), [name]: fold.open }));
+  }
   form.addEventListener('submit', (event) => event.preventDefault());
 };
