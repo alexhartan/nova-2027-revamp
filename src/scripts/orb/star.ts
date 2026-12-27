@@ -4,7 +4,7 @@ import { settings } from './controls';
 import { smoothstep } from '../scene/math';
 import type { Orb } from './orb';
 import { blurShader, starShader } from './shaders';
-import { createDiscs, DISCS_UNIT } from '../discs';
+import { createDiscs } from '../discs';
 import { createStreaks } from './streaks';
 import { createWeave } from './weave';
 
@@ -37,7 +37,7 @@ export const createStar = async (gl: WebGL2RenderingContext, sky: Program, orb: 
     compile(gl, vertexShader, starShader),
     compile(gl, vertexShader, blurShader),
     createDiscs(gl, sky, orb),
-    createStreaks(gl, orb, DISCS_UNIT),
+    createStreaks(gl, orb),
   ]);
   const weave = createWeave();
   createTexture(gl, WEAVE_UNIT, gl.LINEAR, gl.REPEAT);

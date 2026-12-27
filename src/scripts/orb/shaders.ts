@@ -25,6 +25,8 @@ uniform vec3 uFall;
 // Height on the screen, size and strength of the impact.
 uniform vec3 uBurst;
 uniform float uWhirl;
+// Distance of the orb from its trail while it vibrates, in radii.
+uniform vec2 uTremor;
 // White light that fills the screen from the impact.
 uniform float uFlood;
 
@@ -61,9 +63,10 @@ vec3 inhabit(vec3 color, vec2 q) {
   if (uFall.x <= 0.0) return body;
   vec4 discs = textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0);
   // The trail starts inside the orb with its full width, so there is no gap between them.
-  float above = max(-q.y, 0.0);
-  float slim = q.x / (0.12 + 0.82 * exp(-above));
-  float wide = q.x / (0.4 + 1.1 * exp(-0.8 * above));
+  vec2 s = q + uTremor;
+  float above = max(-s.y, 0.0);
+  float slim = s.x / (0.12 + 0.82 * exp(-above));
+  float wide = s.x / (0.4 + 1.1 * exp(-0.8 * above));
   vec3 light = vec3(1.0, 0.97, 0.86) * exp(-slim * slim - above / 14.0);
   light += 0.5 * vec3(1.0, 0.78, 0.36) * exp(-wide * wide - above / 9.0) * smoothstep(0.5, 2.0, above);
   light *= uFall.y * smoothstep(0.0, 0.9, above) * (1.0 - discs.a);
@@ -235,15 +238,13 @@ uniform vec2 uView;
 uniform vec2 uResolution;
 uniform vec3 uOrb;
 uniform float uPresence;
-uniform sampler2D uDiscs;
 in float vLight;
 in float vAlong;
 out vec4 outColor;
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) * uView / uResolution;
-  // The orb hides all lines and the discs hide the far ones.
+  // The orb hides the lines behind it.
   float open = smoothstep(1.0, 1.15, length(p - uOrb.xy) / uOrb.z);
-  open *= 1.0 - textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0).a * (1.0 - smoothstep(0.125, 0.2, vLight));
   outColor = vec4(vec3(vLight * uPresence * open * vAlong * sqrt(vAlong)), 1.0);
 }`;

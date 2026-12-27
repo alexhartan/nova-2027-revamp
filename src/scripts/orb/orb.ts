@@ -87,6 +87,7 @@ export class Orb extends Dawn {
   spun = 0;
   readonly shine = { x: 0, y: 0, size: 1 };
   readonly plunge = new Plunge();
+  readonly tremor = { x: 0, y: 0 };
   protected readonly arrived: number = ARRIVED;
   private lure = { x: 0, y: 0 };
   private trail = { x: 0, y: 0 };
@@ -161,7 +162,7 @@ export class Orb extends Dawn {
 
   // Depth below the discs in radii: -1 when the orb touches the surface, 1 when it is below.
   get depth() {
-    return (this.middleY - this.plunge.surface(this.height, this.radius)) / this.radius;
+    return (this.middleY - this.tremor.y - this.plunge.surface(this.height, this.radius)) / this.radius;
   }
 
   get submerged() {
@@ -300,7 +301,7 @@ export class Orb extends Dawn {
     this.hideSun();
   }
 
-  // The orb is full of energy while it falls.
+  // The orb is full of energy while it falls. Its trail stays still.
   private tremble([fast, slow]: readonly [number, number]) {
     const turns = 2 * Math.PI * this.time;
     return TREMOR * this.plunge.airborne * (0.6 * Math.sin(turns * fast) + 0.4 * Math.sin(turns * slow));
@@ -314,8 +315,10 @@ export class Orb extends Dawn {
     const y = mix(this.middleY, dock.y, travelled);
     const place = plunge.place(x, y, mix(radius, dock.radius, travelled), berth.radius, width, height);
     this.radius = place.radius;
-    this.middle = place.x + this.tremble(TREMOR_X);
-    this.apex = place.y - place.radius + this.tremble(TREMOR_Y);
+    this.tremor.x = this.tremble(TREMOR_X);
+    this.tremor.y = this.tremble(TREMOR_Y);
+    this.middle = place.x + this.tremor.x;
+    this.apex = place.y - place.radius + this.tremor.y;
     this.unit *= (this.radius / radius) ** GLOW_ZOOM;
   }
 }

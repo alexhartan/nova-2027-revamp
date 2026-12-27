@@ -19,8 +19,6 @@ const CENTER = 0.5;
 // The air moves past at half speed when the page rests and gets to full speed at this scroll speed, in screens per second.
 const CALM_SPEED = 0.5;
 const FULL_SPEED_SCROLL = 0.9;
-// Share of the fall where the discs come into view. From there the air moves only with the scroll and slows down to a stop at the impact.
-const SIGHTED = 0.5;
 
 // The surface comes up fast, slows down and then keeps its speed, so nothing holds the orb at the impact. In screen heights per scrolled screen.
 const RISE = 0.9;
@@ -97,16 +95,9 @@ export class Plunge {
   follow(scrolled: number, step: number) {
     const before = this.position;
     this.momentum.follow(scrolled, step);
-    if (step > 0) this.rushed += step * this.rush((this.position - before) / step);
+    const push = step > 0 ? Math.min(Math.max(this.position - before, 0) / step / FULL_SPEED_SCROLL, 1) : 0;
+    this.rushed += step * mix(CALM_SPEED, 1, push);
     this.light.follow(this.passed, step);
-  }
-
-  // In the open the air always moves up. Next to the discs it moves up and down with them.
-  private rush(speed: number) {
-    const open = 1 - smoothstep(0.1, SIGHTED, this.fallen);
-    const calm = CALM_SPEED * open;
-    const push = Math.min(Math.max(speed / FULL_SPEED_SCROLL, -1), 1);
-    return (calm + push * (push > 0 ? 1 - calm : 1 - open)) * (1 - smoothstep(SIGHTED, 1, this.fallen));
   }
 
   place(x: number, y: number, radius: number, largest: number, width: number, height: number) {

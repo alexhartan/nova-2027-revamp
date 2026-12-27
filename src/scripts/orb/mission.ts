@@ -24,7 +24,8 @@ const JITTER = 7;
 const LANDED = 0.95;
 const LIFTED = 0.93;
 const LINE_SECONDS = 0.9;
-const READ_SECONDS = 1.3;
+const READ_SECONDS = 1.7;
+const READ_EASE = 2;
 const RETURN_SPEED = 4;
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
@@ -116,14 +117,13 @@ export const bindMission = (section: HTMLElement, orb: Orb) => {
   const link = (step: number) => {
     linked = orb.voyage > (linked ? LIFTED : LANDED);
     drawn = clamp(drawn + (linked ? step : -RETURN_SPEED * step) / LINE_SECONDS);
-    if (!linked) read = Math.max(read - (RETURN_SPEED * step * glyphs.length) / READ_SECONDS, 0);
-    else read = Math.min(read + (step * glyphs.length) / READ_SECONDS, glyphs.length);
+    read = clamp(read + (linked ? step : -RETURN_SPEED * step) / READ_SECONDS);
     mission.toggleAttribute('data-linked', linked);
-    mission.toggleAttribute('data-read', linked && read >= glyphs.length && orb.plunge.farewell < 1);
+    mission.toggleAttribute('data-read', linked && read >= 1 && orb.plunge.farewell < 1);
   };
 
   const highlight = () => {
-    const front = Math.round(read);
+    const front = Math.round(glyphs.length * (1 - (1 - read) ** READ_EASE));
     for (; lit < front; lit++) glyphs[lit]?.setAttribute('data-lit', '');
     for (; lit > front; lit--) glyphs[lit - 1]?.removeAttribute('data-lit');
   };

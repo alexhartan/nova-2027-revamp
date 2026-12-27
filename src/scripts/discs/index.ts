@@ -4,13 +4,13 @@ import { mix, smoothstep } from '../scene/math';
 import { frontOf, RIM, RINGS, THICKNESS, writeRipple } from './ripple';
 import { hazeShader, hazeVertexShader, ringFragmentShader, ringVertexShader, SEGMENTS } from './shaders';
 
-export const DISCS_UNIT = 9;
+const DISCS_UNIT = 9;
 const SAMPLES = 4;
 const EYE_HEIGHT = 0.14;
 const FOCUS_TALL = 1.5;
 const FOCUS_WIDE = 1.3;
-const THINNED = 0.42;
-const FLARE = 0.35;
+const THINNED = 0.55;
+const FLARE = 0.2;
 const BURST_START = 0.45;
 const BURST_END = 1.25;
 const DISCS_START = 0.4;
@@ -59,6 +59,11 @@ const createTarget = (gl: WebGL2RenderingContext) => {
   };
 };
 
+const focusOf = ({ height, width }: Orb) => Math.min(height * FOCUS_TALL, width * FOCUS_WIDE);
+
+// The far edge is the first part of the discs that comes into view.
+export const sighted = (orb: Orb) => orb.plunge.surface(orb.height, orb.radius) - (focusOf(orb) * EYE_HEIGHT * RIM) / (1 + RIM) < orb.height;
+
 export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb: Orb) => {
   const [haze, ring] = await Promise.all([compile(gl, hazeVertexShader, hazeShader), compile(gl, ringVertexShader, ringFragmentShader)]);
   const target = createTarget(gl);
@@ -79,20 +84,22 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   const whirl = sky.uniform('uWhirl');
   const impact = sky.uniform('uBurst');
   const flood = sky.uniform('uFlood');
+  const shake = sky.uniform('uTremor');
   sky.use();
   gl.uniform1i(sky.uniform('uDiscs'), DISCS_UNIT);
 
   return () => {
-    const { depth, height, middle, middleY, plunge, radius, submerged, time, width } = orb;
+    const { depth, height, middle, middleY, plunge, radius, submerged, time, tremor, width } = orb;
     const { burst, fallen, nearing, shock, trail } = plunge;
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
     gl.uniform1f(flood, plunge.flood);
+    gl.uniform2f(shake, tremor.x / radius, tremor.y / radius);
     if (fallen <= 0) return;
 
     const surface = plunge.surface(height, radius);
-    const focus = Math.min(height * FOCUS_TALL, width * FOCUS_WIDE);
+    const focus = focusOf(orb);
     const hole = (Math.sqrt(1 - Math.min(Math.max(depth, -1), 0) ** 2) * radius) / focus;
     writeRipple(rings, hole, shock, time);
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst);
@@ -112,7 +119,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     gl.depthFunc(gl.LEQUAL);
     if (fallen > DISCS_START && nearest > 0) {
       gl.uniform4fv(places, rings);
-      gl.uniform3f(ball, middle, middleY, radius);
+      gl.uniform3f(ball, middle - tremor.x, middleY - tremor.y, radius);
       gl.uniform1f(image, nearing * trail);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, RINGS * 2);
     }

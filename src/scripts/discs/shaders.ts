@@ -26,6 +26,7 @@ const vec3 SHADE = vec3(0.012, 0.020, 0.010);
 const vec3 AMBER = vec3(0.90, 0.50, 0.10);
 const vec3 GOLD = vec3(1.0, 0.77, 0.30);
 const vec3 HOT = vec3(1.0, 0.97, 0.80);
+const vec3 LIME = vec3(0.90, 0.96, 0.42);
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -41,21 +42,17 @@ float limbAt(float x) {
   return uEye.y - uEye.z * uEye.w * (1.0 - 1.0 / farthest);
 }
 
-// Golden light above the far edge that fades into dark green, by distance in screen heights.
+// Yellow light above the far edge that turns green and then dark green, by distance in screen heights.
 vec3 energy(float e) {
-  vec3 c = mix(vec3(0.0), vec3(0.005, 0.040, 0.024), smoothstep(0.95, 0.60, e));
-  c = mix(c, vec3(0.020, 0.105, 0.058), smoothstep(0.65, 0.36, e));
-  c = mix(c, vec3(0.330, 0.270, 0.065), smoothstep(0.38, 0.21, e));
-  c = mix(c, vec3(0.820, 0.560, 0.140), smoothstep(0.24, 0.09, e));
-  c = mix(c, GOLD, smoothstep(0.12, 0.03, e));
-  c = mix(c, HOT, smoothstep(0.045, -0.01, e));
-  // The light is dimmer until the impact.
-  return c * mix(vec3(0.86, 0.93, 0.93), vec3(1.0), uImpact.y);
+  float near = clamp(1.0 - e / 0.66, 0.0, 1.0);
+  vec3 c = vec3(0.0, 0.018, 0.014) * smoothstep(1.05, 0.6, e);
+  c += vec3(0.973, 0.982, 0.480) * pow(vec3(near), vec3(2.85, 1.45, 1.12));
+  return mix(c, HOT, 0.6 * smoothstep(0.02, -0.01, e));
 }
 
 // The same light spills over the edge onto the discs.
 vec3 spill(float below) {
-  return (HOT * 0.9 * exp(-below / 0.012) + GOLD * (0.5 * exp(-below / 0.04) + 0.22 * exp(-below / 0.13))) * mix(0.75, 1.0, uImpact.y);
+  return (HOT * 0.9 * exp(-below / 0.012) + LIME * (0.5 * exp(-below / 0.04) + 0.22 * exp(-below / 0.13))) * mix(0.75, 1.0, uImpact.y);
 }
 
 // Between and below the discs it is dark until the wave drives golden light through.
