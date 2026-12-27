@@ -1,15 +1,32 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 
-type Props = CollectionEntry<'pages'>['data']['kpi'];
+type Props = Pick<CollectionEntry<'pages'>['data'], 'kpis'>;
 
-const { value, label } = Astro.props;
-const count = parseInt(value);
-const unit = value.slice(`${count}`.length);
-const longest = Math.max(...label.map((line) => line.length));
-const lines = label.map((line) => [...line].map((letter, i) => ({ letter, tone: Math.round(50 * (1 - (i + 0.5) / longest)) })));
+const { kpis } = Astro.props;
 const cuts = [0, 31, 50, 69, 100];
 const bands = cuts.slice(1).map((end, i) => ({ from: cuts[i], to: 100 - end }));
+
+// Three rows with the shortest possible longest row, the same result as a balanced text wrap.
+const balance = (label: string) => {
+  const words = label.split(' ');
+  let best = { rows: [label], longest: Infinity };
+  for (let first = 1; first < words.length - 1; first++) {
+    for (let second = first + 1; second < words.length; second++) {
+      const rows = [words.slice(0, first), words.slice(first, second), words.slice(second)].map((row) => row.join(' '));
+      const longest = Math.max(...rows.map((row) => row.length));
+      if (longest <= best.longest) best = { rows, longest };
+    }
+  }
+  return best;
+};
+
+const figures = kpis.map(({ value, label }) => {
+  const count = `${parseInt(value)}`;
+  const { rows, longest } = balance(label);
+  const lines = rows.map((row) => [...row].map((letter, i) => ({ letter, tone: Math.round(50 * (1 - (i + 0.5) / longest)) })));
+  return { value, label, count, unit: value.slice(count.length), lines };
+});
 ---
 
 <div
@@ -18,49 +35,53 @@ const bands = cuts.slice(1).map((end, i) => ({ from: cuts[i], to: 100 - end }));
 >
   <div
     data-gauge
-    class="font-heading text-kpi staged:absolute staged:top-0 staged:left-0 staged:opacity-0 staged:transition-opacity staged:group-data-open:opacity-100 ease-in-out-soft font-light duration-500"
+    class="font-heading text-kpi staged:absolute staged:top-0 staged:left-0 staged:opacity-0 staged:transition-opacity staged:group-data-open:opacity-100 ease-in-out-soft font-light duration-500 group-data-open:duration-250"
   >
     <div class="staged:-translate-y-1/2 flex items-center">
       <div
         aria-hidden="true"
-        class="from-paper/10 to-paper/30 w-lead portrait:w-lead-brief staged:block ease-in-out-soft hidden h-px origin-left scale-x-0 bg-linear-to-r transition-transform duration-200 group-data-shown:scale-x-100 group-data-shown:duration-500"
+        class="from-paper/10 to-paper/30 w-lead portrait:w-lead-brief staged:block ease-in-out-soft hidden h-px origin-left scale-x-0 bg-linear-to-r transition-transform duration-200 group-data-shown:scale-x-100 group-data-shown:duration-250"
       ></div>
       <div
         aria-hidden="true"
-        class="border-paper/30 ml-lead-gap mr-bracket-gap h-kpi w-bracket staged:block ease-out-soft hidden scale-y-0 border-y border-l transition-transform duration-200 group-data-shown:scale-y-100 group-data-shown:delay-400 group-data-shown:duration-600"
+        class="border-paper/30 ml-lead-gap mr-bracket-gap h-kpi w-bracket staged:block ease-out-soft hidden scale-y-0 border-y border-l transition-transform duration-200 group-data-shown:scale-y-100 group-data-shown:delay-200 group-data-shown:duration-300"
       ></div>
-      <p class="whitespace-nowrap">
-        <span class="sr-only">
-          {value} {label.join(' ')}
-        </span>
-        <span aria-hidden="true">
-          <span class="relative mr-kpi-gap inline-block">
-            <span data-value class="staged:invisible">
-              {value}
+      <ul class="staged:grid staged:*:col-start-1 staged:*:row-start-1 flex flex-wrap gap-x-16 gap-y-10 whitespace-nowrap">
+        {figures.map(({ value, label, count, unit, lines }) => (
+          <li data-figure>
+            <span class="sr-only">
+              {value} {label}
             </span>
-            {bands.map(({ from, to }) => (
-              <span data-band class="banded invisible absolute inset-0" style={`--from:${from}%;--to:${to}%`}>
-                <span class="relative inline-block">
-                  <span class="opacity-0">{count}</span>
-                  <span data-count class="absolute inset-0 text-center"></span>
+            <span aria-hidden="true">
+              <span class="relative mr-kpi-gap inline-block">
+                <span data-value class="staged:invisible">
+                  {value}
                 </span>
-                {unit}
-              </span>
-            ))}
-          </span>
-          <span class="text-kpi-label inline-block font-sans font-medium portrait:block">
-            {lines.map((line) => (
-              <span class="staged:*:text-paper/0 *:text-toned staged:*:transition-colors staged:*:duration-200 staged:*:data-lit:text-toned staged:*:data-lit:animate-wave block">
-                {line.map(({ letter, tone }) => (
-                  <span data-glyph style={`--tone:${tone}%`}>
-                    {letter}
+                {bands.map(({ from, to }) => (
+                  <span data-band class="banded invisible absolute inset-0" style={`--from:${from}%;--to:${to}%`}>
+                    <span class="relative inline-block">
+                      <span class="opacity-0">{count}</span>
+                      <span data-count class="absolute inset-0 text-center"></span>
+                    </span>
+                    {unit}
                   </span>
                 ))}
               </span>
-            ))}
-          </span>
-        </span>
-      </p>
+              <span class="text-kpi-label inline-block font-sans font-medium portrait:block">
+                {lines.map((line) => (
+                  <span class="staged:*:text-paper/0 *:text-toned staged:*:transition-colors staged:*:duration-200 staged:*:data-lit:text-toned staged:*:data-lit:animate-wave block">
+                    {line.map(({ letter, tone }) => (
+                      <span data-glyph style={`--tone:${tone}%`}>
+                        {letter}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
     </div>
   </div>
 </div>

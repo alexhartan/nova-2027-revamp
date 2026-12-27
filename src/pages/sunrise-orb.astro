@@ -12,7 +12,7 @@ import { controls } from '../scripts/orb/controls';
 
 const page = await getEntry('pages', 'home');
 if (!page) throw new Error('Missing content entry: pages/home');
-const { title, description, scenes, hero, journey, mission, kpi } = page.data;
+const { title, description, scenes, hero, journey, mission, kpis } = page.data;
 ---
 
 <BaseLayout title={title} description={description} canonical="/">
@@ -24,7 +24,7 @@ const { title, description, scenes, hero, journey, mission, kpi } = page.data;
     <SunriseHero {...hero} scene="orb">
       <OrbitSteps {...journey} />
       <Mission {...mission} />
-      <Kpi {...kpi} />
+      <Kpi {kpis} />
     </SunriseHero>
   </main>
 </BaseLayout>

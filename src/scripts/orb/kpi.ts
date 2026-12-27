@@ -1,20 +1,24 @@
 import type { Orb } from './orb';
 
-// The KPI starts when the orb is in the middle and leaves when the discs are this close, in screens to scroll until the impact.
-const CENTERED = 0.97;
+// The KPIs start as soon as the orb is on its way to the middle and leave when the discs are this close, in screens to scroll until the impact.
+const DEPARTED = 0.2;
 const CLOSE = 0.42;
 
 // Seconds after the line starts: the number counts up in a glitch and slows down to its value, then the label is read out.
-const COUNT_START = 0.55;
-const COUNT_SECONDS = 1.1;
+const COUNT_START = 0.275;
+const COUNT_SECONDS = 0.55;
 const COUNT_EASE = 2.2;
-const READ_START = 1;
-const READ_SECONDS = 1;
+const READ_START = 0.5;
+const READ_SECONDS = 0.5;
 const READ_EASE = 2;
 const TOTAL = READ_START + READ_SECONDS;
-const RETURN_SPEED = 4;
 const JITTER = 0.13;
 const TWITCHES = 24;
+
+// Each KPI rests this many seconds, then its number glitches back and the next KPI takes over. The line and the bracket stay.
+const REST_SECONDS = 2.5;
+const SWAP_SPEED = 2;
+const RETURN_SPEED = 4;
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
 const random = (seed: number) => {
@@ -22,55 +26,69 @@ const random = (seed: number) => {
   return wave - Math.floor(wave);
 };
 
-export const bindKpi = (section: HTMLElement, orb: Orb) => {
-  const kpi = section.querySelector('[data-kpi]');
-  const gauge = kpi?.querySelector<HTMLElement>('[data-gauge]');
-  const value = kpi?.querySelector<HTMLElement>('[data-value]');
-  if (!kpi || !gauge || !value) return () => {};
-  const goal = parseInt(value.textContent);
-  const bands = [...kpi.querySelectorAll<HTMLElement>('[data-band]')];
+const bindFigure = (figure: HTMLElement) => {
+  const value = figure.querySelector<HTMLElement>('[data-value]');
+  const goal = parseInt(value?.textContent ?? '');
+  const bands = [...figure.querySelectorAll<HTMLElement>('[data-band]')];
   const counts = bands.map((band) => band.querySelector('[data-count]'));
-  const glyphs = [...kpi.querySelectorAll('[data-glyph]')];
-  let time = orb.time;
-  let clock = 0;
+  const glyphs = [...figure.querySelectorAll('[data-glyph]')];
 
-  const count = () => {
+  return (clock: number) => {
     const passed = clamp((clock - COUNT_START) / COUNT_SECONDS);
     const energy = 1 - passed;
     const turned = goal * (1 - energy ** COUNT_EASE);
     const settled = passed >= 1;
-    value.style.visibility = settled ? 'visible' : 'hidden';
+    if (value) value.style.visibility = settled ? 'visible' : 'hidden';
     bands.forEach((band, i) => {
       const whole = Math.floor(turned);
       const next = turned - whole > 0.1 + 0.8 * random(5.1 * whole + 2.3 * i) ? 1 : 0;
       const twitch = Math.floor(clock * TWITCHES + 0.37 * i);
       const jitter = (random(3.1 * twitch + 7.7 * i) - 0.5) * JITTER * energy;
-      band.style.visibility = passed && !settled ? 'visible' : 'hidden';
+      band.style.visibility = clock >= COUNT_START && !settled ? 'visible' : 'hidden';
       band.style.transform = `translateX(${jitter.toFixed(3)}em)`;
       const shown = `${Math.min(Math.max(whole + next, 1), goal)}`;
       const target = counts[i];
       if (target && target.textContent !== shown) target.textContent = shown;
     });
-  };
-
-  const read = () => {
     const front = Math.round(glyphs.length * (1 - (1 - clamp((clock - READ_START) / READ_SECONDS)) ** READ_EASE));
     glyphs.forEach((glyph, i) => glyph.toggleAttribute('data-lit', i < front));
   };
+};
+
+export const bindKpi = (section: HTMLElement, orb: Orb) => {
+  const kpi = section.querySelector('[data-kpi]');
+  const gauge = kpi?.querySelector<HTMLElement>('[data-gauge]');
+  if (!kpi || !gauge) return () => {};
+  const figures = [...kpi.querySelectorAll<HTMLElement>('[data-figure]')].map(bindFigure);
+  let time = orb.time;
+  let clock = 0;
+  let rested = 0;
+  let current = 0;
+  let leaving = false;
 
   return () => {
     const step = Math.min(Math.max(orb.time - time, 0), 0.1);
     time = orb.time;
     const { middle, middleY, plunge, radius, tremor } = orb;
-    const shown = plunge.settled > CENTERED;
+    const shown = plunge.settled > DEPARTED;
+    const open = shown && plunge.ahead > CLOSE;
     const before = clock;
-    clock = Math.min(Math.max(clock + (shown ? step : -RETURN_SPEED * step), 0), TOTAL);
+    leaving &&= shown;
+    const speed = shown ? (leaving ? -SWAP_SPEED : 1) : -RETURN_SPEED;
+    clock = Math.min(Math.max(clock + speed * step, leaving ? COUNT_START : 0), TOTAL);
     kpi.toggleAttribute('data-shown', shown);
-    kpi.toggleAttribute('data-open', shown && plunge.ahead > CLOSE);
+    kpi.toggleAttribute('data-open', open);
     if (!shown && !before) return;
     gauge.style.transform = `translate(${(middle - tremor.x + radius).toFixed(2)}px, ${(middleY - tremor.y).toFixed(2)}px)`;
+    rested = open && clock === TOTAL ? rested + step : 0;
+    if (rested > REST_SECONDS) leaving = figures.length > 1;
     if (clock === before) return;
-    count();
-    read();
+    if (leaving && clock === COUNT_START) {
+      figures[current]?.(0);
+      current = (current + 1) % figures.length;
+      leaving = false;
+    }
+    figures[current]?.(clock);
+    if (!clock) current = 0;
   };
 };

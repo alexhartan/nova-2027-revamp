@@ -25,10 +25,12 @@ const pages = defineCollection({
         statement: z.string(),
         cta: z.object({ label: z.string(), href: z.string() }),
       }),
-      kpi: z.object({
-        value: z.string().regex(/^\d+\D*$/),
-        label: z.array(z.string()),
-      }),
+      kpis: z.array(
+        z.object({
+          value: z.string().regex(/^\d+\D*$/),
+          label: z.string().regex(/^\S+( \S+){2,}$/, 'Use three words or more, the label fills three rows'),
+        }),
+      ),
       journey: z.object({
         label: z.string(),
         steps: z.array(z.object({ title: z.string(), text: z.string() })),
