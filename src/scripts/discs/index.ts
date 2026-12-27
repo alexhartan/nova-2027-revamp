@@ -11,6 +11,7 @@ const FOCUS_TALL = 1.5;
 const FOCUS_WIDE = 1.3;
 const THINNED = 0.55;
 const FLARE = 0.2;
+const FAR_GLOW = 0.85;
 const BURST_START = 0.45;
 const BURST_END = 1.25;
 const DISCS_START = 0.4;
@@ -90,7 +91,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
 
   return () => {
     const { depth, height, middle, middleY, plunge, radius, submerged, time, tremor, width } = orb;
-    const { burst, fallen, nearing, shock, trail } = plunge;
+    const { burst, fallen, glow, nearing, shock, trail } = plunge;
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
@@ -111,7 +112,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
       program.use();
       gl.uniform2f(at.view, width, height);
       gl.uniform4f(at.eye, width / 2, surface, focus, EYE_HEIGHT);
-      gl.uniform1f(at.thin, mix(1, THINNED, nearing) + FLARE * burst);
+      gl.uniform1f(at.thin, mix(1, THINNED, nearing) + FAR_GLOW * glow + FLARE * burst);
       gl.uniform1f(at.front, frontOf(shock));
       gl.uniform3f(at.impact, smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), burst, nearing);
     }

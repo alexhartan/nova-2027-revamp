@@ -23,7 +23,12 @@ export default defineConfig({
       provider: fontProviders.local(),
       name: 'KMR Apparat',
       cssVariable: '--font-kmr-apparat',
-      options: { variants: [{ src: ['./src/assets/fonts/KMR-Apparat-Regular.woff2'], weight: 400, style: 'normal' }] },
+      options: {
+        variants: [
+          { src: ['./src/assets/fonts/KMR-Apparat-Regular.woff2'], weight: 400, style: 'normal' },
+          { src: ['./src/assets/fonts/KMR-Apparat-Light.woff2'], weight: 300, style: 'normal' },
+        ],
+      },
       fallbacks: ['Arial', 'sans-serif'],
     },
   ],

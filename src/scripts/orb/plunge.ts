@@ -4,7 +4,7 @@ import { Flywheel } from './flywheel';
 
 // Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and dissolve in white light.
 const FAREWELL_SCREENS = 0.35;
-const FALL_SCREENS = 0.9;
+const FALL_SCREENS = 1.35;
 const PASS_SCREENS = 0.5;
 const SHOCK_SCREENS = 0.7;
 export const PLUNGE_SCREENS = FAREWELL_SCREENS + FALL_SCREENS + PASS_SCREENS;
@@ -13,7 +13,7 @@ const PACE = 2.6;
 const FLOOD_GRIP = 8;
 const FLOOD_EASE = 1.25;
 const SHRUNK = 0.11;
-const SETTLED = 0.75;
+const SETTLE_SCREENS = 0.675;
 const SETTLE_REST = 4;
 const CENTER = 0.5;
 // The air moves past at half speed when the page rests and gets to full speed at this scroll speed, in screens per second.
@@ -43,8 +43,18 @@ export class Plunge {
     return Math.max(2 * this.farewell - 1, 0);
   }
 
+  // Screens scrolled since the orb left its dock.
+  private get travelled() {
+    return Math.max(this.position - FAREWELL_SCREENS, 0);
+  }
+
+  // Screens to scroll until the impact.
+  get ahead() {
+    return FAREWELL_SCREENS + FALL_SCREENS - this.position;
+  }
+
   get fallen() {
-    return Math.min(Math.max(this.position - FAREWELL_SCREENS, 0) / FALL_SCREENS, 1);
+    return Math.min(this.travelled / FALL_SCREENS, 1);
   }
 
   get shock() {
@@ -53,7 +63,7 @@ export class Plunge {
 
   // The orb leaves its dock at full speed and comes to rest in the middle.
   get settled() {
-    return 1 - (1 - Math.min(this.fallen / SETTLED, 1)) ** SETTLE_REST;
+    return 1 - (1 - Math.min(this.travelled / SETTLE_SCREENS, 1)) ** SETTLE_REST;
   }
 
   // The whirl around the orb is gone when the orb is in the middle.
@@ -62,12 +72,12 @@ export class Plunge {
   }
 
   get trail() {
-    return smoothstep(0.1, 0.45, this.fallen) * (1 - smoothstep(0.05, 0.35, this.shock));
+    return smoothstep(0.09, 0.4, this.travelled) * (1 - smoothstep(0.05, 0.35, this.shock));
   }
 
   // The orb falls through the air: from the time it leaves its dock until it hits the discs.
   get airborne() {
-    return smoothstep(0, 0.22, this.fallen) * (1 - smoothstep(0, 0.12, this.shock));
+    return smoothstep(0, 0.2, this.travelled) * (1 - smoothstep(0, 0.12, this.shock));
   }
 
   get burst() {
@@ -83,8 +93,18 @@ export class Plunge {
     return Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1);
   }
 
+  // The light behind the statement goes out.
+  get dusk() {
+    return 1 - smoothstep(0, 0.32, this.travelled);
+  }
+
+  // The glow of the discs reaches higher while they are far away, so it rises behind the KPI.
+  get glow() {
+    return smoothstep(0.45, 0.95, this.ahead);
+  }
+
   get nearing() {
-    return smoothstep(0.55, 1, this.fallen);
+    return 1 - smoothstep(0, 0.4, this.ahead);
   }
 
   jumpTo(scrolled: number) {
@@ -106,7 +126,7 @@ export class Plunge {
   }
 
   surface(height: number, radius: number) {
-    const ahead = FAREWELL_SCREENS + FALL_SCREENS - this.position;
+    const { ahead } = this;
     return height * (CENTER + RISE * ahead + RUSH * Math.max(ahead, 0) ** 2) + radius;
   }
 }

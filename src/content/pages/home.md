@@ -56,4 +56,10 @@ mission:
   cta:
     label: Nova's Impact
     href: '#impact'
+kpi:
+  value: 8x
+  label:
+    - Increase in
+    - productivity
+    - across all tasks
 ---

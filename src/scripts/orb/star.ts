@@ -71,7 +71,7 @@ export const createStar = async (gl: WebGL2RenderingContext, sky: Program, orb: 
     drawDiscs();
     sky.use();
     gl.uniform1f(skySpin, orb.spun);
-    gl.uniform1f(dusk, smoothstep(0, 1, orb.voyage) * (1 - smoothstep(0, 0.35, orb.plunge.fallen)));
+    gl.uniform1f(dusk, smoothstep(0, 1, orb.voyage) * orb.plunge.dusk);
     if (orb.submerged) return;
     const sharpness = gl.drawingBufferWidth / orb.width;
     const density = Math.min(BLUR_SAMPLES / settings.blur, sharpness);
