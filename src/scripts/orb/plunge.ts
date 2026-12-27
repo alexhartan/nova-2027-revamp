@@ -145,7 +145,11 @@ export class Plunge {
 
   place(x: number, y: number, radius: number, largest: number, width: number, height: number) {
     const { settled } = this;
-    return { x: mix(x, width / 2, settled), y: mix(y, height * CENTER, settled) + height * this.sunk, radius: mix(radius, largest * SHRUNK, settled) };
+    return {
+      x: mix(x, width / 2, settled),
+      y: mix(y, height * CENTER, settled) + height * this.sunk,
+      radius: mix(radius, largest * SHRUNK * settings.fallSize, settled),
+    };
   }
 
   private get landed() {

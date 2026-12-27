@@ -2,7 +2,7 @@ import { defaults, type ControlGroup } from '../scene/controls';
 import { MOST_RINGS } from '../discs/ripple';
 import { controls as shared, settings as sharedSettings } from '../sunrise/controls';
 
-type Star = 'blur' | 'spin' | 'energy' | 'shine';
+type Star = 'blur' | 'spin' | 'energy' | 'shine' | 'fallSize';
 type Surface =
   | 'surfaceGlow'
   | 'impactLight'
@@ -25,6 +25,7 @@ const star: ControlGroup<Star | Surface>[] = [
       { name: 'spin', label: 'Spin speed', min: 0, max: 1.5, step: 0.1, value: 0.4, unit: 'x' },
       { name: 'energy', label: 'Energy', min: 0, max: 2, step: 0.1, value: 1.6, unit: 'x' },
       { name: 'shine', label: 'Adaptive shine', min: 0, max: 1.5, step: 0.1, value: 1, unit: 'x', mouseOnly: true },
+      { name: 'fallSize', label: 'Size during the fall', min: 0.5, max: 3, step: 0.1, value: 1, unit: 'x' },
     ],
   },
   {

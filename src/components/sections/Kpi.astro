@@ -44,7 +44,7 @@ const figures = kpis.map(({ value, label }) => {
       ></div>
       <ul class="staged:grid staged:*:col-start-1 staged:*:row-start-1 flex flex-wrap gap-x-16 gap-y-10 whitespace-nowrap">
         {figures.map(({ value, label, count, unit, size, rows }) => (
-          <li data-figure class="group/figure">
+          <li data-figure class="group/figure relative">
             <span class="sr-only">
               {value} {label}
             </span>
@@ -58,7 +58,7 @@ const figures = kpis.map(({ value, label }) => {
                   <span class={size}>{unit}</span>
                 </span>
               </span>
-              <span class="text-kpi-label staged:translate-y-2/5 staged:group-data-in/figure:translate-y-0 staged:group-data-out/figure:-translate-y-2/5 ease-out-gentle inline-block font-sans font-medium transition-transform delay-30 duration-200 group-data-in/figure:delay-180 group-data-in/figure:duration-360 portrait:block">
+              <span class="text-kpi-label staged:translate-y-2/5 staged:group-data-in/figure:translate-y-0 staged:group-data-out/figure:-translate-y-2/5 ease-out-gentle inline-block font-sans font-medium transition-transform delay-30 duration-200 group-data-in/figure:delay-180 group-data-in/figure:duration-360 portrait:block staged:portrait:absolute staged:portrait:top-full">
                 <span
                   data-label
                   class="bg-leaf from-paper/50 to-paper/0 staged:opacity-0 staged:group-data-in/figure:opacity-100 block w-fit bg-linear-to-r bg-clip-text text-transparent transition-opacity delay-30 duration-200 ease-in group-data-in/figure:delay-180 group-data-in/figure:duration-360"
