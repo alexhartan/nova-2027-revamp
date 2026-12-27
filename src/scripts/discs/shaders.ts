@@ -12,6 +12,8 @@ uniform float uFront;
 // Strength of the wave, of the burst in the middle, and of the light under the orb before it lands.
 uniform vec3 uImpact;
 uniform float uThin;
+// The glow gets larger with the discs when the camera zooms in.
+uniform float uZoom;
 
 const float RIM = ${RIM.toFixed(4)};
 const float TAU = 6.2831853;
@@ -166,7 +168,7 @@ void main() {
   vec3 toEye = normalize(vec3(-vAt.x, uEye.w - vAt.y, -1.0 - vAt.z));
   vec2 outward = vAt.xz / max(length(vAt.xz), 1e-4);
   vec2 p = uEye.xy + uEye.z * vec2(vAt.x / (1.0 + vAt.z), (uEye.w - vAt.y) / (1.0 + vAt.z) - uEye.w);
-  float below = (p.y - limbAt(p.x)) / uView.y;
+  float below = (p.y - limbAt(p.x)) / (uView.y * uZoom);
   vec2 slope = vec2(dFdx(vRadius), dFdy(vRadius));
   float footprint = max(length(slope), 1e-5);
   float fromEdge = max(min(vRadius - vRing.x, vRing.y - vRadius), 0.0);
@@ -217,7 +219,7 @@ out vec4 outColor;
 
 void main() {
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) * uView / uResolution;
-  float e = (limbAt(p.x) - p.y) / uView.y;
+  float e = (limbAt(p.x) - p.y) / (uView.y * uZoom);
   float covering = 0.0;
   vec3 color = energy(e / uThin);
   if (e < 0.0) {
@@ -225,7 +227,7 @@ void main() {
     float depth = uEye.z * uEye.w / max(p.y - sky, 1e-3);
     float radius = length(vec2((p.x - uEye.x) / uEye.z * depth, depth - 1.0));
     color = (1.0 - smoothstep(RIM - 0.02, RIM + 0.02, radius)) * beneath(radius) + spill(-e);
-    float under = (p.y - frontAt(p.x)) / uView.y;
+    float under = (p.y - frontAt(p.x)) / (uView.y * uZoom);
     if (under > -0.012) color = underglow(max(under, 0.0));
     covering = step(depth, 1.0);
   }

@@ -29,6 +29,8 @@ uniform float uWhirl;
 uniform vec2 uTremor;
 // White light that fills the screen from the impact.
 uniform float uFlood;
+// Zoom of the camera, and the point it zooms in on, in radii below the orb.
+uniform vec2 uZoom;
 
 float corona(vec2 q, float altitude) {
   float turns = atan(-q.y, q.x) / TAU;
@@ -64,6 +66,7 @@ vec3 inhabit(vec3 color, vec2 q) {
   vec4 discs = textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0);
   // The trail starts inside the orb with its full width, so there is no gap between them.
   vec2 s = q + uTremor;
+  s = vec2(s.x, s.y - uZoom.y) / uZoom.x + vec2(0.0, uZoom.y);
   float above = max(-s.y, 0.0);
   float slim = s.x / (0.12 + 0.82 * exp(-above));
   float wide = s.x / (0.4 + 1.1 * exp(-0.8 * above));

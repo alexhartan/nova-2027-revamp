@@ -68,7 +68,7 @@ const ASIDE_END = 0.2;
 const CLEARANCE = 0.48;
 const SHINE_LIMIT = 0.8;
 // The header turns dark when the white light reaches it.
-const DAYLIGHT_FLOOD = 0.52;
+const DAYLIGHT_FLOOD = 0.3;
 
 // Two fast waves in each direction, in shakes per second. The orb never moves more than one pixel.
 const TREMOR = 1;

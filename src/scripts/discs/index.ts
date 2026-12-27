@@ -88,6 +88,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     front: uniform('uFront'),
     impact: uniform('uImpact'),
     thin: uniform('uThin'),
+    zoom: uniform('uZoom'),
   });
   const scenery = [haze, ring].map((program) => ({ program, at: share(program) }));
   const resolution = haze.uniform('uResolution');
@@ -99,12 +100,13 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   const impact = sky.uniform('uBurst');
   const flood = sky.uniform('uFlood');
   const shake = sky.uniform('uTremor');
+  const closeUp = sky.uniform('uZoom');
   sky.use();
   gl.uniform1i(sky.uniform('uDiscs'), DISCS_UNIT);
 
   return () => {
     const { depth, height, middle, middleY, plunge, radius, submerged, time, tremor, width } = orb;
-    const { burst, fallen, glow, nearing, shock, trail } = plunge;
+    const { burst, fallen, glow, nearing, shock, trail, zoom } = plunge;
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
@@ -112,7 +114,9 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     gl.uniform2f(shake, tremor.x / radius, tremor.y / radius);
     if (fallen <= 0) return;
 
-    const { surface, focus, eye } = lookAt(orb);
+    const { surface, focus: wide, eye } = lookAt(orb);
+    const focus = wide * zoom;
+    gl.uniform2f(closeUp, zoom, (surface - middleY + tremor.y) / radius);
     const hole = (Math.sqrt(1 - Math.min(Math.max(depth, -1), 0) ** 2) * radius) / focus;
     writeRipple(rings, hole, eye, shock, time);
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst);
@@ -125,6 +129,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
       gl.uniform2f(at.view, width, height);
       gl.uniform4f(at.eye, width / 2, surface, focus, eye);
       gl.uniform1f(at.thin, mix(1, THINNED, nearing) + FAR_GLOW * glow + FLARE * burst);
+      gl.uniform1f(at.zoom, zoom);
       gl.uniform1f(at.front, frontOf(shock));
       gl.uniform3f(at.impact, smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), burst, nearing);
     }
@@ -132,7 +137,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     gl.depthFunc(gl.LEQUAL);
     if (fallen > DISCS_START && nearest > 0) {
       gl.uniform4fv(places, rings);
-      gl.uniform3f(ball, middle - tremor.x, middleY - tremor.y, radius);
+      gl.uniform3f(ball, middle - tremor.x, surface + (middleY - tremor.y - surface) * zoom, radius * zoom);
       gl.uniform1f(image, nearing * trail);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, RINGS * 2);
     }

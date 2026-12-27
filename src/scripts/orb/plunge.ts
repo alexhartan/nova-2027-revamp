@@ -1,4 +1,4 @@
-import { mix, smoothstep } from '../scene/math';
+import { ease, mix, smoothstep } from '../scene/math';
 import { Momentum } from '../scene/momentum';
 import { Flywheel } from './flywheel';
 
@@ -27,6 +27,7 @@ const RUSH = 0.85;
 const LANDING = 3;
 // The camera sinks to the surface until it sees the discs only from the side.
 const SINK = 1.7;
+const ZOOM = 2;
 
 export class Plunge {
   private momentum = new Momentum(PACE);
@@ -97,10 +98,20 @@ export class Plunge {
     return Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1);
   }
 
-  // How far the camera is above the surface, from the impact to the white screen. It sets off with the scroll and arrives together with the light.
-  get hover() {
+  // From the impact to the white screen. It sets off with the scroll and arrives together with the light.
+  private get aftermath() {
     const { passed } = this;
-    return (1 - mix(passed, Math.min(this.light.place, 1), passed)) ** SINK;
+    return mix(passed, Math.min(this.light.place, 1), passed);
+  }
+
+  // How far the camera is above the surface.
+  get hover() {
+    return (1 - this.aftermath) ** SINK;
+  }
+
+  // The camera zooms in on the impact.
+  get zoom() {
+    return mix(1, ZOOM, ease(this.aftermath));
   }
 
   // The light behind the statement goes out.
