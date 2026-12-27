@@ -31,6 +31,8 @@ uniform vec2 uTremor;
 uniform float uFlood;
 // Zoom of the camera, and the point it zooms in on, in radii below the orb.
 uniform vec2 uZoom;
+// Height of the surface under the orb, in radii below the middle of the orb. It hides what is below it.
+uniform float uFloor;
 
 float corona(vec2 q, float altitude) {
   float turns = atan(-q.y, q.x) / TAU;
@@ -65,6 +67,8 @@ vec3 inhabit(vec3 color, vec2 q) {
   if (uFall.x <= 0.0) return body;
   vec4 discs = textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0);
   // The trail starts inside the orb with its full width, so there is no gap between them.
+  float afloat = 1.0 - smoothstep(-1.0, 1.0, (q.y - uFloor) / fwidth(q.y));
+  float present = uFall.z * afloat;
   vec2 s = q + uTremor;
   s = vec2(s.x, s.y - uZoom.y) / uZoom.x + vec2(0.0, uZoom.y);
   float above = max(-s.y, 0.0);
@@ -72,15 +76,15 @@ vec3 inhabit(vec3 color, vec2 q) {
   float wide = s.x / (0.4 + 1.1 * exp(-0.8 * above));
   vec3 light = vec3(1.0, 0.97, 0.86) * exp(-slim * slim - above / 14.0);
   light += 0.5 * vec3(1.0, 0.78, 0.36) * exp(-wide * wide - above / 9.0) * smoothstep(0.5, 2.0, above);
-  light *= uFall.y * smoothstep(0.0, 0.9, above) * (1.0 - discs.a);
+  light *= afloat * uFall.y * smoothstep(0.0, 0.9, above) * (1.0 - discs.a);
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) * uView / uResolution;
   float away = length((p - vec2(0.5 * uView.x, uBurst.x)) * vec2(0.6, 1.0)) / uBurst.y;
   vec3 burst = uBurst.z * (vec3(1.0, 0.95, 0.78) * 1.7 * exp(-away / 0.12) + vec3(1.0, 0.76, 0.30) * 0.75 * exp(-away / 0.28) + vec3(0.10, 0.62, 0.32) * 0.1 * exp(-away / 0.7));
   // The orb covers the discs behind it.
-  discs.rgb *= 1.0 - 0.85 * uFall.z * (1.0 - discs.a) * (1.0 - smoothstep(0.92, 1.0, length(q)));
+  discs.rgb *= 1.0 - 0.85 * present * (1.0 - discs.a) * (1.0 - smoothstep(0.92, 1.0, length(q)));
   // The discs are darker behind the header, so its white text stays readable.
   discs.rgb *= mix(0.4, 1.0, smoothstep(20.0, 150.0, p.y));
-  color = 1.0 - (1.0 - discs.rgb) * (1.0 - body * uFall.z * (1.0 - discs.a)) * (1.0 - min(light + burst, 1.0));
+  color = 1.0 - (1.0 - discs.rgb) * (1.0 - body * present * (1.0 - discs.a)) * (1.0 - min(light + burst, 1.0));
   // It reaches the corners last and goes from mint to white, so the dark never turns gray.
   float far = length(p - vec2(0.5 * uView.x, uBurst.x)) / length(uView * vec2(0.5, 1.0));
   float lit = smoothstep(0.0, 1.0, uFlood * 1.25 - 0.25 * min(far, 1.0));

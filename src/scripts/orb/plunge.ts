@@ -26,6 +26,8 @@ const RISE = 0.9;
 const RUSH = 0.85;
 // After the impact the surface slows down on its way to the height of the camera.
 const LANDING = 3;
+// The orb goes through the surface without a stop and falls faster and faster below it.
+const SINKING = 3;
 // The camera sinks to the surface until it sees the discs only from the side.
 const SINK = 1.7;
 
@@ -143,12 +145,21 @@ export class Plunge {
 
   place(x: number, y: number, radius: number, largest: number, width: number, height: number) {
     const { settled } = this;
-    return { x: mix(x, width / 2, settled), y: mix(y, height * CENTER, settled), radius: mix(radius, largest * SHRUNK, settled) };
+    return { x: mix(x, width / 2, settled), y: mix(y, height * CENTER, settled) + height * this.sunk, radius: mix(radius, largest * SHRUNK, settled) };
+  }
+
+  private get landed() {
+    return ((RISE * PASS_SCREENS) / LANDING) * (1 - (1 - this.passed) ** LANDING);
+  }
+
+  // The way of the orb down the screen after the impact, in screen heights.
+  private get sunk() {
+    const screens = this.passed * PASS_SCREENS;
+    return RISE * screens + SINKING * screens ** 2 - this.landed;
   }
 
   surface(height: number, radius: number) {
     const ahead = Math.max(this.ahead, 0);
-    const landed = ((RISE * PASS_SCREENS) / LANDING) * (1 - (1 - this.passed) ** LANDING);
-    return height * (CENTER + RISE * ahead + RUSH * ahead ** 2 - landed) + radius;
+    return height * (CENTER + RISE * ahead + RUSH * ahead ** 2 - this.landed) + radius;
   }
 }

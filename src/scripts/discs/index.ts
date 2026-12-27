@@ -106,6 +106,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   const flood = sky.uniform('uFlood');
   const shake = sky.uniform('uTremor');
   const closeUp = sky.uniform('uZoom');
+  const floor = sky.uniform('uFloor');
   sky.use();
   gl.uniform1i(sky.uniform('uDiscs'), DISCS_UNIT);
 
@@ -129,6 +130,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     const speed = settings.waveTravel;
     const lift = eye * settings.waveHeight * smoothstep(0, 0.04, shock);
     writeRipple(rings, build, hole, { progress, speed, height: lift, length: settings.waveLength, time });
+    gl.uniform1f(floor, (surface - focus * Math.max(rings[2]!, 0) - middleY) / radius);
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst * settings.impactLight);
     const drop = eye + thickness - rings[build.count * 4 - 2]!;
     const nearest = surface + focus * (drop / (1 - RIM) - eye);
@@ -149,7 +151,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     gl.depthFunc(gl.LEQUAL);
     if (fallen > DISCS_START && nearest > 0) {
       gl.uniform4fv(places, rings);
-      gl.uniform3f(ball, middle - tremor.x, surface + (middleY - tremor.y - surface) * zoom, radius * zoom);
+      gl.uniform3f(ball, middle - tremor.x, surface + Math.min(middleY - tremor.y - surface, 0) * zoom, radius * zoom);
       gl.uniform1f(image, nearing * trail * settings.reflection);
       gl.uniform1f(shine, settings.discShine);
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (SEGMENTS + 1) * 2, build.count * 2);
