@@ -42,12 +42,25 @@ float limbAt(float x) {
   return uEye.y - uEye.z * uEye.w * (1.0 - 1.0 / farthest);
 }
 
+// Height of the lower side of the front edge.
+float frontAt(float x) {
+  float across = (x - uEye.x) / uEye.z;
+  float spread = 1.0 + across * across;
+  float nearest = (1.0 - sqrt(max(1.0 - spread * (1.0 - RIM * RIM), 0.0))) / spread;
+  return uEye.y - uEye.z * (uEye.w - (uEye.w + THICKNESS) / nearest);
+}
+
 // Yellow light above the far edge that turns green and then dark green, by distance in screen heights.
 vec3 energy(float e) {
   float near = clamp(1.0 - e / 0.66, 0.0, 1.0);
   vec3 c = vec3(0.0, 0.018, 0.014) * smoothstep(1.05, 0.6, e);
   c += vec3(0.973, 0.982, 0.480) * pow(vec3(near), vec3(2.85, 1.45, 1.12));
   return mix(c, HOT, 0.6 * smoothstep(0.02, -0.01, e));
+}
+
+// The discs float in the same glow. It gets brighter as the camera sinks to the discs.
+vec3 underglow(float below) {
+  return energy(below / uThin + 5.0 * uEye.w);
 }
 
 // The same light spills over the edge onto the discs.
@@ -86,7 +99,7 @@ void main() {
   float away = 1.0 - cos(turn) * vRing.y;
   float next = max(uRings[min(gl_InstanceID / 2 + 1, RINGS - 1)].x, vRing.y);
   float seen = (next - vRing.y) * uEye.z / away * length(vec2(sin(turn), cos(turn) * uEye.w / away));
-  vShut = 1.0 - smoothstep(1.4, 3.0, seen);
+  vShut = next > vRing.y ? 1.0 - smoothstep(1.4, 3.0, seen) : 0.0;
   float outer = mix(vRing.y, next, vShut);
   vRadius = vFace == 0 ? (side == 0 ? vRing.x : outer) : (vFace == 1 ? outer : vRing.x);
   float height = vRing.z - (vFace == 0 || side == 0 ? 0.0 : THICKNESS);
@@ -174,6 +187,8 @@ void main() {
     // The light comes from above, so a wall is always darker than the top next to it. In the distance the two become one.
     color = surface(outward) * mix(mix(0.32, 0.08, depth) * (0.5 + 0.5 * facing), 1.0, vShut);
     color += (beneath(vRadius) - SHADE) * (0.1 + 0.35 * depth * depth) * (1.0 - vShut);
+    // The front edge melts into the glow below.
+    if (vFace == 1 && vRing.y > RIM - 0.5 * PITCH) color = mix(surface(outward), underglow(0.0), smoothstep(0.0, 0.9, depth));
   }
 
   // Away from the edge the golden light takes the green of the discs.
@@ -210,6 +225,8 @@ void main() {
     float depth = uEye.z * uEye.w / max(p.y - sky, 1e-3);
     float radius = length(vec2((p.x - uEye.x) / uEye.z * depth, depth - 1.0));
     color = (1.0 - smoothstep(RIM - 0.02, RIM + 0.02, radius)) * beneath(radius) + spill(-e);
+    float under = (p.y - frontAt(p.x)) / uView.y;
+    if (under > -0.012) color = underglow(max(under, 0.0));
     covering = step(depth, 1.0);
   }
   outColor = vec4(color + (hash(gl_FragCoord.xy) - 0.5) / 255.0, covering);

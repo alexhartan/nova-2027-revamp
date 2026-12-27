@@ -23,6 +23,10 @@ const FULL_SPEED_SCROLL = 0.9;
 // The surface comes up fast, slows down and then keeps its speed, so nothing holds the orb at the impact. In screen heights per scrolled screen.
 const RISE = 0.9;
 const RUSH = 0.85;
+// After the impact the surface slows down on its way to the height of the camera.
+const LANDING = 3;
+// The camera sinks to the surface until it sees the discs only from the side.
+const SINK = 1.7;
 
 export class Plunge {
   private momentum = new Momentum(PACE);
@@ -93,6 +97,12 @@ export class Plunge {
     return Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1);
   }
 
+  // How far the camera is above the surface, from the impact to the white screen. It sets off with the scroll and arrives together with the light.
+  get hover() {
+    const { passed } = this;
+    return (1 - mix(passed, Math.min(this.light.place, 1), passed)) ** SINK;
+  }
+
   // The light behind the statement goes out.
   get dusk() {
     return 1 - smoothstep(0, 0.32, this.travelled);
@@ -126,7 +136,8 @@ export class Plunge {
   }
 
   surface(height: number, radius: number) {
-    const { ahead } = this;
-    return height * (CENTER + RISE * ahead + RUSH * Math.max(ahead, 0) ** 2) + radius;
+    const ahead = Math.max(this.ahead, 0);
+    const landed = ((RISE * PASS_SCREENS) / LANDING) * (1 - (1 - this.passed) ** LANDING);
+    return height * (CENTER + RISE * ahead + RUSH * ahead ** 2 - landed) + radius;
   }
 }

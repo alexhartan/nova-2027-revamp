@@ -6,9 +6,10 @@ import { hazeShader, hazeVertexShader, ringFragmentShader, ringVertexShader, SEG
 
 const DISCS_UNIT = 9;
 const SAMPLES = 4;
-// The camera moves with the orb. It sees the discs from high above when they are far below the middle of the screen, and almost from the side when they reach it.
+// The camera moves with the orb. It sees the discs from high above when they are far below the middle of the screen, and from the side when the screen is white.
 const EYE_LEVEL = 0.062;
 const EYE_CLIMB = 0.42;
+const EYE_LOWEST = 0.0001;
 const FOCUS_TALL = 1.5;
 const FOCUS_WIDE = 1.3;
 const THINNED = 0.55;
@@ -67,7 +68,8 @@ const focusOf = ({ height, width }: Orb) => Math.min(height * FOCUS_TALL, width 
 const lookAt = (orb: Orb) => {
   const surface = orb.plunge.surface(orb.height, orb.radius);
   const focus = focusOf(orb);
-  return { surface, focus, eye: EYE_LEVEL + (EYE_CLIMB * Math.max(surface - orb.height / 2, 0)) / focus };
+  const eye = (EYE_LEVEL + (EYE_CLIMB * Math.max(surface - orb.height / 2, 0)) / focus) * orb.plunge.hover;
+  return { surface, focus, eye: Math.max(eye, EYE_LOWEST) };
 };
 
 // The far edge is the first part of the discs that comes into view.
