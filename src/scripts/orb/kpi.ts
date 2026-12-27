@@ -16,8 +16,10 @@ const JITTER = 0.13;
 const TWITCHES = 24;
 
 // Each KPI rests this many seconds, then its number glitches back and the next KPI takes over. The line and the bracket stay.
-const REST_SECONDS = 2.5;
-const SWAP_SPEED = 2;
+// The two speeds make this change half as long as the first reveal.
+const REST_SECONDS = 2.17;
+const LEAVE_SPEED = 4;
+const ENTER_SPEED = 2.25;
 const RETURN_SPEED = 4;
 
 const clamp = (value: number) => Math.min(Math.max(value, 0), 1);
@@ -65,6 +67,7 @@ export const bindKpi = (section: HTMLElement, orb: Orb) => {
   let rested = 0;
   let current = 0;
   let leaving = false;
+  let swapped = false;
 
   return () => {
     const step = Math.min(Math.max(orb.time - time, 0), 0.1);
@@ -74,7 +77,7 @@ export const bindKpi = (section: HTMLElement, orb: Orb) => {
     const open = shown && plunge.ahead > CLOSE;
     const before = clock;
     leaving &&= shown;
-    const speed = shown ? (leaving ? -SWAP_SPEED : 1) : -RETURN_SPEED;
+    const speed = !shown ? -RETURN_SPEED : leaving ? -LEAVE_SPEED : swapped ? ENTER_SPEED : 1;
     clock = Math.min(Math.max(clock + speed * step, leaving ? COUNT_START : 0), TOTAL);
     kpi.toggleAttribute('data-shown', shown);
     kpi.toggleAttribute('data-open', open);
@@ -87,8 +90,12 @@ export const bindKpi = (section: HTMLElement, orb: Orb) => {
       figures[current]?.(0);
       current = (current + 1) % figures.length;
       leaving = false;
+      swapped = true;
     }
     figures[current]?.(clock);
-    if (!clock) current = 0;
+    if (!clock) {
+      current = 0;
+      swapped = false;
+    }
   };
 };

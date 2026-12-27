@@ -38,6 +38,7 @@
   --text-statement--letter-spacing: -0.045em;
   --text-kpi: clamp(3.25rem, 5.66vw, 9rem);
   --text-kpi--line-height: 0.9;
+  --text-kpi-percent: 0.718em;
   --text-kpi-label: clamp(0.875rem, 1.0225vw, 1.625rem);
   --text-kpi-label--line-height: 1.1;
   --text-eyebrow: 0.875rem;
