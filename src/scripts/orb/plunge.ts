@@ -16,9 +16,9 @@ const SHRUNK = 0.11;
 const SETTLED = 0.75;
 const SETTLE_REST = 4;
 const CENTER = 0.5;
-// The air moves past at a constant pace and faster while the page scrolls down.
-const GUST = 0.9;
-const GUST_LIMIT = 2.5;
+// The air moves past at half speed when the page rests and gets to full speed at this scroll speed, in screens per second.
+const CALM_SPEED = 0.5;
+const FULL_SPEED_SCROLL = 0.9;
 
 // The surface comes up fast, slows down and then keeps its speed, so nothing holds the orb at the impact. In screen heights per scrolled screen.
 const RISE = 0.9;
@@ -95,7 +95,8 @@ export class Plunge {
   follow(scrolled: number, step: number) {
     const before = this.position;
     this.momentum.follow(scrolled, step);
-    this.rushed += step + Math.min(Math.max(this.position - before, 0) * GUST, GUST_LIMIT * step);
+    const push = step > 0 ? Math.min(Math.max(this.position - before, 0) / step / FULL_SPEED_SCROLL, 1) : 0;
+    this.rushed += step * mix(CALM_SPEED, 1, push);
     this.light.follow(this.passed, step);
   }
 

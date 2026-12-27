@@ -205,9 +205,9 @@ void main() {
   outColor = vec4(sum / total, 1.0);
 }`;
 
-export const STREAKS = 30;
+export const STREAKS = 15;
 
-// Lines of one pixel in the air, white at the bottom and clear at the top.
+// Lines of one pixel in the air, white at the top and clear at the bottom.
 export const streakVertexShader = `#version 300 es
 precision highp float;
 
@@ -224,7 +224,7 @@ void main() {
   float wide = max(round(uResolution.x / uView.x), 1.0);
   float x = floor(streak.x * uResolution.x) + corner.x * wide;
   vLight = streak.w;
-  vAlong = corner.y;
+  vAlong = 1.0 - corner.y;
   gl_Position = vec4(2.0 * x / uResolution.x - 1.0, 1.0 - 2.0 * (streak.y + corner.y * streak.z), 0.0, 1.0);
 }`;
 
@@ -244,6 +244,6 @@ void main() {
   vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) * uView / uResolution;
   // The orb hides all lines and the discs hide the far ones.
   float open = smoothstep(1.0, 1.15, length(p - uOrb.xy) / uOrb.z);
-  open *= 1.0 - textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0).a * (1.0 - smoothstep(0.25, 0.4, vLight));
+  open *= 1.0 - textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0).a * (1.0 - smoothstep(0.125, 0.2, vLight));
   outColor = vec4(vec3(vLight * uPresence * open * vAlong * sqrt(vAlong)), 1.0);
 }`;

@@ -3,9 +3,9 @@ import { mix } from '../scene/math';
 import type { Orb } from './orb';
 import { STREAKS, streakFragmentShader, streakVertexShader } from './shaders';
 
-// The far lines are short, slow and dim, the near ones long, fast and bright. Lengths and speeds are in screen heights.
-const FAR = { length: 0.045, speed: 0.28, light: 0.16 };
-const NEAR = { length: 0.34, speed: 1.7, light: 0.6 };
+// The far lines are short, slow and dim, the near ones long, fast and bright. Lengths and top speeds are in screen heights.
+const FAR = { length: 0.0225, speed: 0.28, light: 0.08 };
+const NEAR = { length: 0.17, speed: 1.7, light: 0.3 };
 const FAR_SHARE = 1.7;
 const DESIGN_WIDTH = 1440;
 const FEWEST = 0.4;
