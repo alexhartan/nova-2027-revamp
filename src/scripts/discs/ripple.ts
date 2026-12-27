@@ -13,40 +13,47 @@ export interface Build {
 
 export const buildOf = (count: number, gap: number): Build => ({ count, gap, pitch: RIM / (count - gap) });
 
-const FRONT_START = -0.04;
-const FRONT_END = 1.3;
-// Share of the height of the eye, so a lifted ring never blocks the view.
-const HEIGHT = 0.75;
-const ATTACK = 0.1;
-const CREST = 0.25;
-const TROUGH = 0.42;
+const FRONT_START = -0.02;
+const FRONT_REACH = 2;
+// Share of the height of the eye, so a lifted ring does not block the view.
+const HEIGHT = 1.2;
+const FAR_HEIGHT = 0.8;
+// The wave runs out before the rim, so the front edge stays in its glow.
+const SHORE = 0.7;
+// The wave pushes a ring down, the recoil lifts it, and then it calms down.
+const ATTACK = 0.05;
+const RECOIL = 0.4;
+const CALMED = 0.42;
 const WAVELENGTH = 0.2;
 const PERIOD = 3.2;
-const SWELL = 0.16;
+const SWELL = 0.12;
 const LIT = 0.12;
 
 const TAU = Math.PI * 2;
 
-export const frontOf = (shock: number) => mix(FRONT_START, FRONT_END, shock);
+export const frontOf = (shock: number, travel: number) => FRONT_START + FRONT_REACH * shock * travel;
 
-// The orb opens the hole in the middle. A ring only moves up and down. The wave gets higher with its distance from the middle, so the rings open like a bowl.
-export const writeRipple = (target: Float32Array, { count, gap, pitch }: Build, hole: number, height: number, shock: number, phase: number) => {
-  const front = frontOf(shock);
+export interface Wave {
+  front: number;
+  height: number;
+  length: number;
+  phase: number;
+}
+
+// The orb opens the hole in the middle. A ring only moves up and down. The wave is highest in the middle, where the orb hits.
+export const writeRipple = (target: Float32Array, { count, gap, pitch }: Build, hole: number, { front, height, length, phase }: Wave) => {
   target.fill(0);
-  const alive = smoothstep(0, 0.06, shock);
   for (let i = 0; i < count; i++) {
     const inner = i * pitch;
     const outer = inner + (1 - gap) * pitch;
     const radius = (inner + outer) / 2;
-    const behind = front - radius;
+    const behind = (front - radius) / length;
     const passed = Math.max(behind, 0);
-    const crest = smoothstep(0, ATTACK, behind) * Math.exp(-((passed / CREST) ** 2));
-    const trough = smoothstep(ATTACK, TROUGH, behind) * Math.exp(-(((passed - TROUGH) / 0.22) ** 2));
-    const swell = SWELL * Math.sin(TAU * (radius / WAVELENGTH - phase / PERIOD)) * smoothstep(0.12, 0.5, behind);
-    const reach = Math.min(0.12 + radius * 1.15, 0.78);
+    const bounce = -Math.sin((TAU * passed) / RECOIL) * Math.exp(-passed / CALMED) * smoothstep(0, ATTACK, passed);
+    const swell = SWELL * Math.sin(TAU * (radius / WAVELENGTH - phase / PERIOD)) * smoothstep(0.2, 0.6, behind);
     target[i * 4] = i ? inner : Math.min(hole, outer);
     target[i * 4 + 1] = outer;
-    target[i * 4 + 2] = alive * height * HEIGHT * reach * (crest - 0.35 * trough + swell);
-    target[i * 4 + 3] = alive * Math.exp(-((behind - ATTACK * 0.6) ** 2) / (LIT * LIT));
+    target[i * 4 + 2] = height * HEIGHT * mix(1, FAR_HEIGHT, radius / RIM) * (1 - smoothstep(SHORE, 1, outer / RIM)) * (bounce + swell);
+    target[i * 4 + 3] = Math.exp(-((behind - ATTACK) ** 2) / (LIT * LIT));
   }
 };

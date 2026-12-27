@@ -129,7 +129,9 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     const hole = (Math.sqrt(1 - Math.min(Math.max(depth, -1), 0) ** 2) * radius) / focus;
     const build = buildOf(settings.discs, settings.discGap / 100);
     const thickness = THICKNESS * settings.discThickness;
-    writeRipple(rings, build, hole, eye * settings.waveHeight, shock, phase);
+    const front = frontOf(shock, settings.waveTravel);
+    const lift = eye * settings.waveHeight * smoothstep(0, 0.04, shock);
+    writeRipple(rings, build, hole, { front, height: lift, length: settings.waveLength, phase });
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst * settings.impactLight);
     const drop = eye + thickness - rings[build.count * 4 - 2]!;
     const nearest = surface + focus * (drop / (1 - RIM) - eye);
@@ -143,7 +145,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
       gl.uniform1f(at.zoom, zoom);
       gl.uniform1f(at.glow, settings.surfaceGlow);
       gl.uniform3f(at.build, build.pitch, build.gap, thickness);
-      gl.uniform1f(at.front, frontOf(shock));
+      gl.uniform1f(at.front, front);
       gl.uniform3f(at.impact, settings.impactLight * smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), settings.impactLight * burst, nearing);
     }
     gl.enable(gl.DEPTH_TEST);
