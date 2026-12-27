@@ -71,7 +71,7 @@ export class Plunge {
   }
 
   get burst() {
-    return smoothstep(0, 0.1, this.shock) * (1 - smoothstep(0.12, 0.85, this.shock));
+    return smoothstep(0, 0.08, this.shock) * (1 - smoothstep(0.2, 0.95, this.shock));
   }
 
   // White light spreads from the impact, slowly at first, and fills the screen at the end of the page.

@@ -180,7 +180,7 @@ void main() {
   vec3 tint = mix(vec3(1.0), vec3(0.22, 0.80, 0.90), smoothstep(0.01, 0.07, abs(below)));
   color += spill(abs(below)) * tint * (below > 0.0 ? 1.0 : 0.5) * (vFace == 0 ? 1.0 : mix(0.2, 1.0, vShut));
   // The impact lights the discs around it in gold.
-  float lamp = uImpact.y * exp(-vRadius / 0.2);
+  float lamp = uImpact.y * exp(-vRadius / 0.27);
   color *= mix(vec3(1.0), vec3(1.25, 0.98, 0.34), min(1.3 * lamp, 1.0));
   color += LEAF * GOLD * (0.35 * uImpact.z * exp(-vRadius / 0.05) + 0.8 * lamp * lamp + 0.15 * lamp);
   color += GOLD * vRing.w * uImpact.x * (vFace == 0 ? 0.05 + 0.9 * exp(-fromEdge / (0.08 * PITCH)) : 0.12);
