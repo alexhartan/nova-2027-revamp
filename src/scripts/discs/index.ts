@@ -2,7 +2,7 @@ import { settings } from '../orb/controls';
 import type { Orb } from '../orb/orb';
 import { compile, createTexture, type Program } from '../scene/gl';
 import { mix, smoothstep } from '../scene/math';
-import { buildOf, frontOf, MOST_RINGS, RIM, writeRipple } from './ripple';
+import { buildOf, progressOf, MOST_RINGS, RIM, writeRipple } from './ripple';
 import { hazeShader, hazeVertexShader, ringFragmentShader, ringVertexShader, SEGMENTS } from './shaders';
 
 const DISCS_UNIT = 9;
@@ -84,8 +84,6 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   const [haze, ring] = await Promise.all([compile(gl, hazeVertexShader, hazeShader), compile(gl, ringVertexShader, ringFragmentShader)]);
   const target = createTarget(gl);
   const rings = new Float32Array(MOST_RINGS * 4);
-  let clock = 0;
-  let phase = 0;
   const share = ({ uniform }: Program) => ({
     view: uniform('uView'),
     eye: uniform('uEye'),
@@ -114,8 +112,6 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
   return () => {
     const { depth, height, middle, middleY, plunge, radius, submerged, time, tremor, width } = orb;
     const { burst, fallen, glow, nearing, shock, trail, zoom } = plunge;
-    phase += (time - clock) * settings.waveSpeed;
-    clock = time;
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
@@ -129,9 +125,10 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     const hole = (Math.sqrt(1 - Math.min(Math.max(depth, -1), 0) ** 2) * radius) / focus;
     const build = buildOf(settings.discs, settings.discGap / 100);
     const thickness = THICKNESS * settings.discThickness;
-    const front = frontOf(shock, settings.waveTravel);
+    const progress = progressOf(shock);
+    const speed = settings.waveTravel;
     const lift = eye * settings.waveHeight * smoothstep(0, 0.04, shock);
-    writeRipple(rings, build, hole, { front, height: lift, length: settings.waveLength, phase });
+    writeRipple(rings, build, hole, { progress, speed, height: lift, length: settings.waveLength, time });
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst * settings.impactLight);
     const drop = eye + thickness - rings[build.count * 4 - 2]!;
     const nearest = surface + focus * (drop / (1 - RIM) - eye);
@@ -145,7 +142,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
       gl.uniform1f(at.zoom, zoom);
       gl.uniform1f(at.glow, settings.surfaceGlow);
       gl.uniform3f(at.build, build.pitch, build.gap, thickness);
-      gl.uniform1f(at.front, front);
+      gl.uniform1f(at.front, progress * speed);
       gl.uniform3f(at.impact, settings.impactLight * smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), settings.impactLight * burst, nearing);
     }
     gl.enable(gl.DEPTH_TEST);

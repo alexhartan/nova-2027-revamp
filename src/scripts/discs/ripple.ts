@@ -31,26 +31,28 @@ const LIT = 0.12;
 
 const TAU = Math.PI * 2;
 
-export const frontOf = (shock: number, travel: number) => FRONT_START + FRONT_REACH * shock * travel;
+export const progressOf = (shock: number) => FRONT_START + FRONT_REACH * shock;
 
 export interface Wave {
-  front: number;
+  progress: number;
+  // How fast the wave runs outward from disc to disc. It does not change how long a disc moves.
+  speed: number;
   height: number;
   length: number;
-  phase: number;
+  time: number;
 }
 
 // The orb opens the hole in the middle. A ring only moves up and down. The wave is highest in the middle, where the orb hits.
-export const writeRipple = (target: Float32Array, { count, gap, pitch }: Build, hole: number, { front, height, length, phase }: Wave) => {
+export const writeRipple = (target: Float32Array, { count, gap, pitch }: Build, hole: number, { progress, speed, height, length, time }: Wave) => {
   target.fill(0);
   for (let i = 0; i < count; i++) {
     const inner = i * pitch;
     const outer = inner + (1 - gap) * pitch;
     const radius = (inner + outer) / 2;
-    const behind = (front - radius) / length;
+    const behind = (progress - radius / speed) / length;
     const passed = Math.max(behind, 0);
     const bounce = -Math.sin((TAU * passed) / RECOIL) * Math.exp(-passed / CALMED) * smoothstep(0, ATTACK, passed);
-    const swell = SWELL * Math.sin(TAU * (radius / WAVELENGTH - phase / PERIOD)) * smoothstep(0.2, 0.6, behind);
+    const swell = SWELL * Math.sin(TAU * (radius / WAVELENGTH - time / PERIOD)) * smoothstep(0.2, 0.6, behind);
     target[i * 4] = i ? inner : Math.min(hole, outer);
     target[i * 4 + 1] = outer;
     target[i * 4 + 2] = height * HEIGHT * mix(1, FAR_HEIGHT, radius / RIM) * (1 - smoothstep(SHORE, 1, outer / RIM)) * (bounce + swell);
