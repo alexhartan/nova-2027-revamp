@@ -80,11 +80,13 @@ export const mountStage = async (
     visible = entry?.isIntersecting ?? true;
     sync();
   }).observe(canvas);
-  new ResizeObserver(() => {
+  const observer = new ResizeObserver(() => {
     if (lost) return;
     resize();
     renderer.draw();
-  }).observe(canvas);
+  });
+  observer.observe(canvas);
+  observer.observe(section);
 
   canvas.addEventListener('webglcontextlost', (event) => {
     event.preventDefault();

@@ -3,19 +3,17 @@ import { Momentum } from '../scene/momentum';
 import { settings } from './controls';
 import { Flywheel } from './flywheel';
 
-// Scroll lengths in screens: the text leaves, the orb falls to the discs and goes through, then the discs pass and dissolve in white light.
+// Scroll lengths in screens: the text leaves, the orb shrinks on its way to the middle, drops to the discs and goes through, then the discs pass and dissolve in white light.
 const FAREWELL_SCREENS = 0.35;
-const FALL_SCREENS = 1.35;
+const SHRINK_SCREENS = 0.3;
 const PASS_SCREENS = 0.5;
 const SHOCK_SCREENS = 0.7;
-export const PLUNGE_SCREENS = FAREWELL_SCREENS + FALL_SCREENS + PASS_SCREENS;
 
 const PACE = 2.6;
 const FLOOD_GRIP = 8;
 const FLOOD_EASE = 1.25;
 const SHRUNK = 0.11;
 // The orb gets smaller on its way down. The change has its own inertia, so it fades out after the scroll stops.
-const SHRINK_START = 0.3;
 const SHRINK_GRIP = 3.5;
 const SETTLE_SCREENS = 0.675;
 const SETTLE_REST = 4;
@@ -40,8 +38,20 @@ export class Plunge {
   private shrink = new Flywheel(SHRINK_GRIP);
   rushed = 0;
 
+  private get drop() {
+    return settings.dropLength / 100;
+  }
+
+  private get impact() {
+    return FAREWELL_SCREENS + SHRINK_SCREENS + this.drop;
+  }
+
+  get length() {
+    return this.impact + PASS_SCREENS;
+  }
+
   private get position() {
-    return this.momentum.journey * PLUNGE_SCREENS;
+    return this.momentum.journey;
   }
 
   // The text is gone before the orb moves, so they never touch.
@@ -61,19 +71,24 @@ export class Plunge {
 
   // Screens to scroll until the impact.
   get ahead() {
-    return FAREWELL_SCREENS + FALL_SCREENS - this.position;
+    return this.impact - this.position;
   }
 
   get fallen() {
-    return Math.min(this.travelled / FALL_SCREENS, 1);
+    return Math.min(this.travelled / (SHRINK_SCREENS + this.drop), 1);
+  }
+
+  // The way from the small orb in the middle to the impact, from 0 to 1.
+  get dropped() {
+    return Math.min(Math.max(1 - this.ahead / this.drop, 0), 1);
   }
 
   private get shrunk() {
-    return smoothstep(SHRINK_START, FALL_SCREENS, this.travelled);
+    return smoothstep(0, 1, this.dropped);
   }
 
   get shock() {
-    return Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / SHOCK_SCREENS, 1);
+    return Math.min(Math.max(-this.ahead, 0) / SHOCK_SCREENS, 1);
   }
 
   // The orb leaves its dock at full speed and comes to rest in the middle.
@@ -105,7 +120,7 @@ export class Plunge {
   }
 
   private get passed() {
-    return Math.min(Math.max(this.position - FAREWELL_SCREENS - FALL_SCREENS, 0) / PASS_SCREENS, 1);
+    return Math.min(Math.max(-this.ahead, 0) / PASS_SCREENS, 1);
   }
 
   // From the impact to the white screen. It sets off with the scroll and arrives together with the light.

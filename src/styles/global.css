@@ -9,6 +9,11 @@
   }
 }
 
+@theme inline {
+  --spacing-tour: calc(535lvh + var(--drop));
+  --spacing-tour-brief: calc(495lvh + var(--drop));
+}
+
 @theme {
   --color-*: initial;
   --color-ink: #090909;
@@ -51,8 +56,6 @@
 
   --spacing-stage: 100lvh;
   --spacing-scene: 200lvh;
-  --spacing-tour: 640lvh;
-  --spacing-tour-brief: 600lvh;
   --spacing-bearing: 0.068em;
   --spacing-bearing-round: 0.02em;
   --spacing-sight: 1.21875rem;

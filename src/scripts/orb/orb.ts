@@ -3,7 +3,7 @@ import { Momentum } from '../scene/momentum';
 import { Dawn } from '../sunrise/dawn';
 import { settings } from './controls';
 import { Flywheel } from './flywheel';
-import { Plunge, PLUNGE_SCREENS } from './plunge';
+import { Plunge } from './plunge';
 
 const ZOOM_EASE = 1.35;
 const ZOOM_REST = 1.5;
@@ -59,7 +59,6 @@ const LEAVE_END = 0.35;
 // Scroll after the steps, in screens: the orb travels to its dock, rests there and then falls.
 const VOYAGE_SCREENS = 0.4;
 const REST_SCREENS = 0.4;
-const CLOSING_SCREENS = VOYAGE_SCREENS + REST_SCREENS + PLUNGE_SCREENS;
 const VOYAGE_PACE = 3.5;
 const DOCKING = 0.8;
 // The shine makes room for the letter in the middle of the orb.
@@ -144,8 +143,8 @@ export class Orb extends Dawn {
 
   // Screens scrolled since the end of the steps.
   private get closed() {
-    const { closing, scrolled } = this;
-    return closing ? (Math.max(scrolled - 1 + closing, 0) / closing) * CLOSING_SCREENS : 0;
+    const { closing, screens, scrolled } = this;
+    return closing ? Math.max(scrolled - 1 + closing, 0) * screens : 0;
   }
 
   private get sailed() {
@@ -153,7 +152,7 @@ export class Orb extends Dawn {
   }
 
   private get plunged() {
-    return Math.min(Math.max(this.closed - VOYAGE_SCREENS - REST_SCREENS, 0) / PLUNGE_SCREENS, 1);
+    return Math.min(Math.max(this.closed - VOYAGE_SCREENS - REST_SCREENS, 0), this.plunge.length);
   }
 
   get middleY() {
@@ -227,7 +226,7 @@ export class Orb extends Dawn {
   override resize(width: number, height: number, horizon: number, runway: number) {
     this.dock = this.findDock?.();
     this.screens = runway / height;
-    this.closing = this.dock && runway > height ? (CLOSING_SCREENS * height) / runway : 0;
+    this.closing = this.dock && runway > height ? (VOYAGE_SCREENS + REST_SCREENS + this.plunge.length) / this.screens : 0;
     super.resize(width, height, horizon, runway);
   }
 

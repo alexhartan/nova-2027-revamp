@@ -2,6 +2,7 @@
 import type { ComponentProps } from 'astro/types';
 import { Picture } from 'astro:assets';
 import artwork from '../../assets/hero-waves.png';
+import { dropStyle } from '../../scripts/orb/controls';
 import Backdrop from '../ui/Backdrop.astro';
 import WavesIntro from './WavesIntro.astro';
 
@@ -10,7 +11,7 @@ type Props = Omit<ComponentProps<typeof WavesIntro>, 'fade'>;
 const intro = Astro.props;
 ---
 
-<div data-scene class="staged:h-tour-brief relative isolate">
+<div data-scene class="staged:h-tour-brief relative isolate" style={`--drop: ${dropStyle()}`}>
   <div class="staged:sticky staged:h-stage absolute inset-x-0 top-0 h-svh overflow-hidden">
     <Backdrop scene="waves-orb">
       <Picture
