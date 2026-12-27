@@ -86,7 +86,7 @@ void main() {
   float away = 1.0 - cos(turn) * vRing.y;
   float next = max(uRings[min(gl_InstanceID / 2 + 1, RINGS - 1)].x, vRing.y);
   float seen = (next - vRing.y) * uEye.z / away * length(vec2(sin(turn), cos(turn) * uEye.w / away));
-  vShut = 1.0 - smoothstep(0.7, 1.8, seen);
+  vShut = 1.0 - smoothstep(1.4, 3.0, seen);
   float outer = mix(vRing.y, next, vShut);
   vRadius = vFace == 0 ? (side == 0 ? vRing.x : outer) : (vFace == 1 ? outer : vRing.x);
   float height = vRing.z - (vFace == 0 || side == 0 ? 0.0 : THICKNESS);
@@ -163,7 +163,7 @@ void main() {
 
   if (vFace == 0) {
     // A lifted ring catches more light.
-    color = surface(outward) * (1.0 + 4.0 * vRing.z);
+    color = surface(outward) * (1.0 + 0.56 * vRing.z / uEye.w);
     color += grazing * mix(LEAF, vec3(1.0), 0.4) * 0.4 * energy(1.5 * abs(below) + 0.05);
     color += mirrorOrb(p);
     float line = max(1.2 * footprint, 0.0011);

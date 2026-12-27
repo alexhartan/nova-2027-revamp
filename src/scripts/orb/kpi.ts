@@ -2,7 +2,7 @@ import type { Orb } from './orb';
 
 // The KPIs start as soon as the orb is on its way to the middle and leave when the discs are this close, in screens to scroll until the impact.
 const DEPARTED = 0.2;
-const CLOSE = 0.42;
+const CLOSE = 0.46;
 
 // Seconds after the line starts: the number counts up in a glitch and slows down to its value, then the label is read out.
 const COUNT_START = 0.275;

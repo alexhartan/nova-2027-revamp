@@ -6,7 +6,9 @@ import { hazeShader, hazeVertexShader, ringFragmentShader, ringVertexShader, SEG
 
 const DISCS_UNIT = 9;
 const SAMPLES = 4;
-const EYE_HEIGHT = 0.14;
+// The camera moves with the orb. It sees the discs from high above when they are far below the middle of the screen, and almost from the side when they reach it.
+const EYE_LEVEL = 0.062;
+const EYE_CLIMB = 0.42;
 const FOCUS_TALL = 1.5;
 const FOCUS_WIDE = 1.3;
 const THINNED = 0.55;
@@ -62,8 +64,17 @@ const createTarget = (gl: WebGL2RenderingContext) => {
 
 const focusOf = ({ height, width }: Orb) => Math.min(height * FOCUS_TALL, width * FOCUS_WIDE);
 
+const lookAt = (orb: Orb) => {
+  const surface = orb.plunge.surface(orb.height, orb.radius);
+  const focus = focusOf(orb);
+  return { surface, focus, eye: EYE_LEVEL + (EYE_CLIMB * Math.max(surface - orb.height / 2, 0)) / focus };
+};
+
 // The far edge is the first part of the discs that comes into view.
-export const sighted = (orb: Orb) => orb.plunge.surface(orb.height, orb.radius) - (focusOf(orb) * EYE_HEIGHT * RIM) / (1 + RIM) < orb.height;
+export const sighted = (orb: Orb) => {
+  const { surface, focus, eye } = lookAt(orb);
+  return surface - (focus * eye * RIM) / (1 + RIM) < orb.height;
+};
 
 export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb: Orb) => {
   const [haze, ring] = await Promise.all([compile(gl, hazeVertexShader, hazeShader), compile(gl, ringVertexShader, ringFragmentShader)]);
@@ -99,19 +110,18 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     gl.uniform2f(shake, tremor.x / radius, tremor.y / radius);
     if (fallen <= 0) return;
 
-    const surface = plunge.surface(height, radius);
-    const focus = focusOf(orb);
+    const { surface, focus, eye } = lookAt(orb);
     const hole = (Math.sqrt(1 - Math.min(Math.max(depth, -1), 0) ** 2) * radius) / focus;
-    writeRipple(rings, hole, shock, time);
+    writeRipple(rings, hole, eye, shock, time);
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst);
-    const drop = EYE_HEIGHT + THICKNESS - rings[RINGS * 4 - 2]!;
-    const nearest = surface + focus * (drop / (1 - RIM) - EYE_HEIGHT);
+    const drop = eye + THICKNESS - rings[RINGS * 4 - 2]!;
+    const nearest = surface + focus * (drop / (1 - RIM) - eye);
 
     target.begin();
     for (const { program, at } of scenery) {
       program.use();
       gl.uniform2f(at.view, width, height);
-      gl.uniform4f(at.eye, width / 2, surface, focus, EYE_HEIGHT);
+      gl.uniform4f(at.eye, width / 2, surface, focus, eye);
       gl.uniform1f(at.thin, mix(1, THINNED, nearing) + FAR_GLOW * glow + FLARE * burst);
       gl.uniform1f(at.front, frontOf(shock));
       gl.uniform3f(at.impact, smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), burst, nearing);
