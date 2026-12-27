@@ -33,6 +33,7 @@ const createRenderer = async (gl: WebGL2RenderingContext, canvas: HTMLCanvasElem
   const glow = uniform('uGlow');
   const brightness = uniform('uBrightness');
   const gamma = uniform('uGamma');
+  const hue = uniform('uHue');
   const measureCalm = findCalm(DESIGN_WIDTH, DESIGN_HEIGHT);
   const blocks = [...section.querySelectorAll<HTMLElement>('[data-clears]')];
   let restingTops: number[] = [];
@@ -75,6 +76,7 @@ const createRenderer = async (gl: WebGL2RenderingContext, canvas: HTMLCanvasElem
     gl.uniform1f(glow, settings.glow);
     gl.uniform1f(brightness, settings.brightness);
     gl.uniform1f(gamma, settings.gamma);
+    gl.uniform1f(hue, flight.hue);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 

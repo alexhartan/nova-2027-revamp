@@ -1,6 +1,7 @@
 import { calmShader } from '../scene/calm';
-import { DESIGN_HEIGHT, DESIGN_WIDTH, HUE_TILT, KNOTS, RAMP, RAMP_START, RAMP_STEP, X_END, X_START } from './data';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS, X_END, X_START } from './data';
 import { MAX_RIDGES, NODES } from './flight';
+import { hueShader } from './hue';
 
 const float = (value: number) => value.toFixed(4);
 
@@ -16,7 +17,6 @@ precision highp sampler2D;
 
 uniform sampler2D uNodes;
 uniform sampler2D uProfiles;
-uniform sampler2D uRamp;
 uniform vec2 uResolution;
 uniform vec2 uStretch;
 uniform mat2 uTurn;
@@ -28,6 +28,7 @@ uniform float uGlow;
 uniform float uBrightness;
 uniform float uGamma;
 ${calmShader}
+${hueShader}
 out vec4 outColor;
 
 const float MAX_RIDGES = ${float(MAX_RIDGES)};
@@ -40,9 +41,6 @@ const float KNOTS = ${float(KNOTS)};
 const float READABLE_LUMINANCE = 0.16;
 const float SWELLING = 0.55;
 const vec3 INK = vec3(9.0 / 255.0);
-const float RAMP_START = ${float(RAMP_START)};
-const float RAMP_STEP = ${float(RAMP_STEP)};
-const float RAMP_SIZE = ${float(RAMP.length)};
 
 float hash(vec2 p) {
   vec3 q = fract(vec3(p.xyx) * 0.1031);
@@ -96,8 +94,7 @@ void main() {
     energy += lit * (0.42 * line + uGlow * dot(glow, vec3(0.2, 0.16, 0.06)) / (1.0 + 2.4 * presence));
   }
 
-  float hueAt = p.x - X_START + ${float(HUE_TILT)} * (p.y - 348.35);
-  vec4 ramp = texture(uRamp, vec2(((hueAt - RAMP_START) / RAMP_STEP + 0.5) / RAMP_SIZE, 0.5));
+  vec4 ramp = hueAt(p);
   float body = 1.0 - exp(-2.4 * energy);
   float e2 = energy * energy;
   float white = (1.0 - exp(-0.35 * e2 * e2 * e2)) * (1.0 - 0.85 * calm);

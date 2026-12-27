@@ -1,6 +1,7 @@
 import { calmShader } from '../scene/calm';
-import { DESIGN_HEIGHT, DESIGN_WIDTH, HUE_TILT, KNOTS, RAMP, RAMP_START, RAMP_STEP, X_START } from '../waves/data';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS } from '../waves/data';
 import { MAX_RIDGES, NODES } from '../waves/flight';
+import { hueShader } from '../waves/hue';
 
 const float = (value: number) => value.toFixed(4);
 
@@ -87,7 +88,6 @@ export const lightShader = `#version 300 es
 precision highp float;
 
 uniform highp sampler2D uEnergy;
-uniform sampler2D uRamp;
 uniform vec2 uResolution;
 uniform vec2 uView;
 uniform mat2 uTurn;
@@ -99,14 +99,11 @@ uniform float uBrightness;
 uniform float uGamma;
 out vec4 outColor;
 ${calmShader}
+${hueShader}
 uniform float uCalming;
 const vec2 DESIGN = vec2(${float(DESIGN_WIDTH)}, ${float(DESIGN_HEIGHT)});
 const float READABLE_LUMINANCE = 0.16;
 const float PI = 3.14159265;
-
-vec4 rampAt(float x) {
-  return texture(uRamp, vec2(((x - ${float(RAMP_START)}) / ${float(RAMP_STEP)} + 0.5) / ${float(RAMP.length)}, 0.5));
-}
 
 void main() {
   vec2 uv = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uResolution;
@@ -114,7 +111,7 @@ void main() {
   float calm = calmAt(uv * DESIGN, uCalming);
   float energy = texelFetch(uEnergy, ivec2(gl_FragCoord.xy), 0).r * uStrength;
 
-  vec4 ramp = rampAt(p.x - ${float(X_START)} + ${float(HUE_TILT)} * (p.y - 348.35));
+  vec4 ramp = hueAt(p);
   vec2 q = uv * uView - uDisc.xy;
   float turn = atan(q.x, -q.y) / PI + 0.376 + (uDrift - 4.6) * 0.01875;
   turn += 0.03 * sin(2.0 * PI * turn + uDrift * 0.23);

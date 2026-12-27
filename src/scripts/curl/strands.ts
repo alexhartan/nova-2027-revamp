@@ -59,6 +59,7 @@ export const createStrands = async (gl: WebGL2RenderingContext, curl: Curl) => {
   const drift = light.uniform('uDrift');
   const brightness = light.uniform('uBrightness');
   const gamma = light.uniform('uGamma');
+  const hue = light.uniform('uHue');
   const measureCalm = findCalm(DESIGN_WIDTH, DESIGN_HEIGHT);
   let calmBoxes = new Float32Array(12);
   let wide = 0;
@@ -123,6 +124,7 @@ export const createStrands = async (gl: WebGL2RenderingContext, curl: Curl) => {
     gl.uniform1f(drift, curl.drifted);
     gl.uniform1f(brightness, settings.brightness);
     gl.uniform1f(gamma, settings.gamma);
+    gl.uniform1f(hue, flight.hue);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_COLOR);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.disable(gl.BLEND);
