@@ -4,9 +4,6 @@ import type { CollectionEntry } from 'astro:content';
 type Props = Pick<CollectionEntry<'pages'>['data'], 'kpis'>;
 
 const { kpis } = Astro.props;
-const cuts = [0, 31, 50, 69, 100];
-const bands = cuts.slice(1).map((end, i) => ({ from: cuts[i], to: 100 - end }));
-
 // Three rows with the shortest possible longest row, the same result as a balanced text wrap.
 const balance = (label: string) => {
   const words = label.split(' ');
@@ -18,15 +15,13 @@ const balance = (label: string) => {
       if (longest <= best.longest) best = { rows, longest };
     }
   }
-  return best;
+  return best.rows;
 };
 
 const figures = kpis.map(({ value, label }) => {
   const count = `${parseInt(value)}`;
-  const { rows, longest } = balance(label);
-  const lines = rows.map((row) => [...row].map((letter, i) => ({ letter, tone: Math.round(50 * (1 - (i + 0.5) / longest)) })));
   const unit = value.slice(count.length);
-  return { value, label, count, unit, size: unit === '%' ? 'text-kpi-percent font-medium' : undefined, lines };
+  return { value, label, count, unit, size: unit === '%' ? 'text-kpi-percent font-medium' : undefined, rows: balance(label) };
 });
 ---
 
@@ -45,40 +40,33 @@ const figures = kpis.map(({ value, label }) => {
       ></div>
       <div
         aria-hidden="true"
-        class="border-paper/30 ml-lead-gap mr-bracket-gap h-kpi w-bracket staged:block ease-out-soft hidden scale-y-0 border-y border-l transition-transform duration-200 group-data-shown:scale-y-100 group-data-shown:delay-200 group-data-shown:duration-300"
+        class="border-paper/30 ml-lead-gap mr-bracket-gap h-kpi w-bracket staged:block ease-out-soft hidden scale-y-0 border-y border-l transition-transform duration-200 group-data-shown:scale-y-100 group-data-shown:delay-200 group-data-shown:duration-300 group-data-swapping:animate-load"
       ></div>
       <ul class="staged:grid staged:*:col-start-1 staged:*:row-start-1 flex flex-wrap gap-x-16 gap-y-10 whitespace-nowrap">
-        {figures.map(({ value, label, count, unit, size, lines }) => (
-          <li data-figure>
+        {figures.map(({ value, label, count, unit, size, rows }) => (
+          <li data-figure class="group/figure">
             <span class="sr-only">
               {value} {label}
             </span>
             <span aria-hidden="true">
-              <span class="relative mr-kpi-gap inline-block">
-                <span data-value class="staged:invisible">
+              <span class="staged:translate-y-2/5 staged:group-data-in/figure:translate-y-0 staged:group-data-out/figure:-translate-y-2/5 ease-out-gentle mr-kpi-gap inline-block transition-transform duration-220 group-data-in/figure:delay-140 group-data-in/figure:duration-360">
+                <span
+                  data-value
+                  class="text-lit staged:bg-bottom staged:opacity-0 staged:group-data-in/figure:bg-center staged:group-data-in/figure:opacity-100 staged:group-data-out/figure:bg-top inline-block bg-center transition-all duration-220 ease-in group-data-in/figure:delay-140 group-data-in/figure:duration-360"
+                >
                   {count}
                   <span class={size}>{unit}</span>
                 </span>
-                {bands.map(({ from, to }) => (
-                  <span data-band class="banded invisible absolute inset-0" style={`--from:${from}%;--to:${to}%`}>
-                    <span class="relative inline-block">
-                      <span class="opacity-0">{count}</span>
-                      <span data-count class="absolute inset-0 text-center"></span>
-                    </span>
-                    <span class={size}>{unit}</span>
-                  </span>
-                ))}
               </span>
-              <span class="text-kpi-label inline-block font-sans font-medium portrait:block">
-                {lines.map((line) => (
-                  <span class="staged:*:text-paper/0 *:text-toned staged:*:transition-colors staged:*:duration-75 staged:*:data-lit:text-toned staged:*:data-lit:animate-wave block">
-                    {line.map(({ letter, tone }) => (
-                      <span data-glyph style={`--tone:${tone}%`}>
-                        {letter}
-                      </span>
-                    ))}
-                  </span>
-                ))}
+              <span class="text-kpi-label staged:translate-y-2/5 staged:group-data-in/figure:translate-y-0 staged:group-data-out/figure:-translate-y-2/5 ease-out-gentle inline-block font-sans font-medium transition-transform delay-30 duration-200 group-data-in/figure:delay-180 group-data-in/figure:duration-360 portrait:block">
+                <span
+                  data-label
+                  class="bg-leaf from-paper/50 to-paper/0 staged:opacity-0 staged:group-data-in/figure:opacity-100 block w-fit bg-linear-to-r bg-clip-text text-transparent transition-opacity delay-30 duration-200 ease-in group-data-in/figure:delay-180 group-data-in/figure:duration-360"
+                >
+                  {rows.map((row) => (
+                    <span class="block">{row}</span>
+                  ))}
+                </span>
               </span>
             </span>
           </li>
