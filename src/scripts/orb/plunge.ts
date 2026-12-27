@@ -14,6 +14,9 @@ const PACE = 2.6;
 const FLOOD_GRIP = 8;
 const FLOOD_EASE = 1.25;
 const SHRUNK = 0.11;
+// The orb gets smaller on its way down. The change has its own inertia, so it fades out after the scroll stops.
+const SHRINK_START = 0.3;
+const SHRINK_GRIP = 3.5;
 const SETTLE_SCREENS = 0.675;
 const SETTLE_REST = 4;
 const CENTER = 0.5;
@@ -34,6 +37,7 @@ const SINK = 1.7;
 export class Plunge {
   private momentum = new Momentum(PACE);
   private light = new Flywheel(FLOOD_GRIP);
+  private shrink = new Flywheel(SHRINK_GRIP);
   rushed = 0;
 
   private get position() {
@@ -62,6 +66,10 @@ export class Plunge {
 
   get fallen() {
     return Math.min(this.travelled / FALL_SCREENS, 1);
+  }
+
+  private get shrunk() {
+    return smoothstep(SHRINK_START, FALL_SCREENS, this.travelled);
   }
 
   get shock() {
@@ -133,6 +141,7 @@ export class Plunge {
   jumpTo(scrolled: number) {
     this.momentum.jumpTo(scrolled);
     this.light.jumpTo(this.passed);
+    this.shrink.jumpTo(this.shrunk);
   }
 
   follow(scrolled: number, step: number) {
@@ -141,14 +150,16 @@ export class Plunge {
     const push = step > 0 ? Math.min(Math.max(this.position - before, 0) / step / FULL_SPEED_SCROLL, 1) : 0;
     this.rushed += step * mix(CALM_SPEED, 1, push);
     this.light.follow(this.passed, step);
+    this.shrink.follow(this.shrunk, step);
   }
 
   place(x: number, y: number, radius: number, largest: number, width: number, height: number) {
     const { settled } = this;
+    const size = SHRUNK * settings.fallSize * (1 + (settings.fallShrink / 100) * (1 - 2 * this.shrink.place));
     return {
       x: mix(x, width / 2, settled),
       y: mix(y, height * CENTER, settled) + height * this.sunk,
-      radius: mix(radius, largest * SHRUNK * settings.fallSize, settled),
+      radius: mix(radius, largest * size, settled),
     };
   }
 
