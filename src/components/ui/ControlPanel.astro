@@ -3,6 +3,7 @@ import type { ControlGroup } from '../../scripts/scene/controls';
 import Chevron from './Chevron.astro';
 import PanelButton from './PanelButton.astro';
 import Slider from './Slider.astro';
+import Swatches from './Swatches.astro';
 
 interface Props {
   scene: string;
@@ -19,13 +20,14 @@ const { scene, groups } = Astro.props;
   </summary>
   <form class="bg-ink/90 border-paper/20 rounded-control ease-out-soft in-data-daylight:bg-paper/90 in-data-daylight:border-ink/20 w-panel max-h-panel-body absolute top-32 sm:top-14 right-5 flex flex-col border transition-colors duration-200 md:right-8">
     <div class="min-h-0 overflow-y-auto overscroll-contain px-4 pt-2">
-      {groups.map(({ legend, controls }) => (
+      {groups.map(({ legend, colors = [], controls }) => (
         <details data-fold={legend} class="group/fold">
           <summary class="outline-offset-0 text-label ease-out-soft flex h-11 cursor-pointer list-none items-center justify-between font-semibold opacity-80 transition-opacity duration-200 hover:opacity-100 [&::-webkit-details-marker]:hidden">
             {legend}
             <Chevron class="group-open/fold:rotate-180" />
           </summary>
           <fieldset aria-label={legend} class="pt-2 pb-3">
+            {colors.length > 0 && <Swatches colors={colors} />}
             {controls.map((control) => (
               <Slider {...control} />
             ))}

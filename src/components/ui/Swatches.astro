@@ -1,0 +1,21 @@
+---
+import { blend, hex, type ColorControl } from '../../scripts/scene/controls';
+
+interface Props {
+  colors: ColorControl[];
+}
+
+const { colors } = Astro.props;
+---
+
+<div class="relative mb-2 flex h-11 items-center justify-between">
+  <div
+    data-gradient
+    aria-hidden="true"
+    class="absolute inset-x-3 h-0.5 bg-(image:--gradient)"
+    style={`--gradient: ${blend(colors.map(({ value }) => hex(value)))}`}
+  ></div>
+  {colors.map(({ name, label, value }) => (
+    <input type="color" id={name} name={name} value={hex(value)} aria-label={label} class="swatch relative h-11 w-6 outline-offset-0" />
+  ))}
+</div>

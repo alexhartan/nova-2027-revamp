@@ -194,7 +194,7 @@ export class Flight implements World {
     if (settings.flow) this.flowHeading += ((settings.flow > 0 ? 1 : 0) - this.flowHeading) * settled;
     if (settings.pulseSpeed) this.pulseHeading += ((settings.pulseSpeed > 0 ? 1 : 0) - this.pulseHeading) * settled;
     this.flowed += step * settings.flow;
-    this.hue = (this.hue + step * HUE_PACE * settings.colorSpeed * mix(-1, 1, this.pulseHeading)) % HUE_LOOP;
+    this.hue = (this.hue + step * HUE_PACE * settings.colorSpeed) % HUE_LOOP;
     this.lead += (step * FLIGHT_SPEED * settings.drift * mix(1, LEVEL_PACE, this.opened)) / this.spacing;
     for (; this.lead >= 1; this.lead--) this.ridges.unshift(raise((this.ridges[0]?.index ?? 0) + 1));
     for (; this.lead < 0; this.lead++) this.ridges.shift();

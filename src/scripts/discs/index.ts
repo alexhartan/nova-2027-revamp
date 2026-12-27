@@ -20,6 +20,8 @@ const FAR_GLOW = 0.85;
 const BURST_START = 0.45;
 const BURST_END = 1.25;
 const DISCS_START = 0.4;
+// The discs are never in view with more screens than this to scroll until the impact.
+const FARTHEST = 2;
 
 const createTarget = (gl: WebGL2RenderingContext) => {
   const texture = createTexture(gl, DISCS_UNIT, gl.LINEAR);
@@ -67,17 +69,31 @@ const createTarget = (gl: WebGL2RenderingContext) => {
 
 const focusOf = ({ height, width }: Orb) => Math.min(height * FOCUS_TALL, width * FOCUS_WIDE);
 
-const lookAt = (orb: Orb) => {
-  const surface = orb.plunge.surface(orb.height, orb.radius);
+const lookAt = (orb: Orb, ahead = orb.plunge.ahead) => {
+  const surface = orb.plunge.surface(orb.height, orb.radius, ahead);
   const focus = focusOf(orb);
   const eye = (EYE_LEVEL + (EYE_CLIMB * Math.max(surface - orb.height / 2, 0)) / focus) * settings.cameraHeight * orb.plunge.hover;
   return { surface, focus, eye: Math.max(eye, EYE_LOWEST) };
 };
 
-// The far edge is the first part of the discs that comes into view.
-export const sighted = (orb: Orb) => {
-  const { surface, focus, eye } = lookAt(orb);
-  return surface - (focus * eye * RIM) / (1 + RIM) < orb.height;
+// The top of the discs on the screen. It is their far edge, the first part that comes into view.
+export const topOf = (orb: Orb, ahead?: number) => {
+  const { surface, focus, eye } = lookAt(orb, ahead);
+  return surface - (focus * eye * RIM) / (1 + RIM);
+};
+
+export const sighted = (orb: Orb) => topOf(orb) < orb.height;
+
+// Screens to scroll until the impact when the discs come into view.
+export const sightOf = (orb: Orb) => {
+  let near = 0;
+  let far = FARTHEST;
+  for (let i = 0; i < 16; i++) {
+    const middle = (near + far) / 2;
+    if (topOf(orb, middle) < orb.height) near = middle;
+    else far = middle;
+  }
+  return near;
 };
 
 export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb: Orb) => {

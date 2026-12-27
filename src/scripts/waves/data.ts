@@ -94,6 +94,8 @@ export const PROFILES = [
 ];
 export const RAMP_START = -160;
 export const RAMP_STEP = 80;
+// The places in the ramp of the colors that the panel can change.
+export const RAMP_STOPS = [4, 11, 13, 15, 18];
 export const RAMP = [
   [15, 255, 195, 50],
   [15, 255, 195, 50],

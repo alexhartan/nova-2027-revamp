@@ -3,8 +3,9 @@ import { clearing } from '../scene/clearing';
 import { compile, createTexture } from '../scene/gl';
 import { mountStage, type Mount, type Renderer } from '../scene/stage';
 import { settings } from './controls';
-import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS, RAMP } from './data';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS } from './data';
 import { Flight, MAX_RIDGES, NODES } from './flight';
+import { createRamp } from './ramp';
 import { fragmentShader, vertexShader } from './shaders';
 
 const createRenderer = async (gl: WebGL2RenderingContext, canvas: HTMLCanvasElement, section: HTMLElement, flight: Flight): Promise<Renderer> => {
@@ -16,8 +17,7 @@ const createRenderer = async (gl: WebGL2RenderingContext, canvas: HTMLCanvasElem
   createTexture(gl, 1, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, KNOTS, MAX_RIDGES, 0, gl.RGBA, gl.FLOAT, flight.profiles);
 
-  createTexture(gl, 2, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RAMP.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(RAMP.flat()));
+  const paintRamp = createRamp(gl, 2);
 
   gl.uniform1i(uniform('uNodes'), 0);
   gl.uniform1i(uniform('uProfiles'), 1);
@@ -65,6 +65,7 @@ const createRenderer = async (gl: WebGL2RenderingContext, canvas: HTMLCanvasElem
   const draw = () => {
     followText();
     orient();
+    paintRamp();
     gl.activeTexture(gl.TEXTURE0);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NODES, flight.count, gl.RGBA, gl.FLOAT, flight.nodes);
     gl.activeTexture(gl.TEXTURE1);

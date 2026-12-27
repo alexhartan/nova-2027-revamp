@@ -1,9 +1,27 @@
 import { defaults, type ControlGroup } from '../scene/controls';
+import { RAMP, RAMP_STOPS } from './data';
 
 export const DESIGN_ANGLE = 22;
 
 type Name =
-  'angle' | 'endAngle' | 'density' | 'curvature' | 'drift' | 'flow' | 'pulseSpeed' | 'pulseFrequency' | 'colorSpeed' | 'glow' | 'brightness' | 'gamma';
+  | 'angle'
+  | 'endAngle'
+  | 'density'
+  | 'curvature'
+  | 'drift'
+  | 'flow'
+  | 'pulseSpeed'
+  | 'pulseFrequency'
+  | 'colorSpeed'
+  | 'glow'
+  | 'brightness'
+  | 'gamma'
+  | `color${number}`;
+
+const rampColor = (stop: number) => {
+  const [red = 0, green = 0, blue = 0] = RAMP[stop] ?? [];
+  return (red << 16) | (green << 8) | blue;
+};
 
 export const controls: ControlGroup<Name>[] = [
   {
@@ -18,11 +36,15 @@ export const controls: ControlGroup<Name>[] = [
     ],
   },
   {
+    legend: 'Wave colors',
+    colors: RAMP_STOPS.map((stop, i) => ({ name: `color${i}`, label: `Color ${i + 1} of ${RAMP_STOPS.length}`, value: rampColor(stop) })),
+    controls: [{ name: 'colorSpeed', label: 'Gradient speed', min: -4, max: 4, step: 0.1, value: 1, unit: 'x' }],
+  },
+  {
     legend: 'Light',
     controls: [
       { name: 'pulseSpeed', label: 'Pulse speed', min: -3, max: 3, step: 0.1, value: 1, unit: 'x' },
       { name: 'pulseFrequency', label: 'Pulse frequency', min: 0, max: 4, step: 0.1, value: 1, unit: 'x' },
-      { name: 'colorSpeed', label: 'Color flow speed', min: 0, max: 4, step: 0.1, value: 1, unit: 'x' },
       { name: 'glow', label: 'Glow', min: 0, max: 2, step: 0.1, value: 1, unit: 'x' },
       { name: 'brightness', label: 'Brightness', min: 0.5, max: 2, step: 0.1, value: 1.3, unit: 'x' },
       { name: 'gamma', label: 'Gamma', min: 0.5, max: 2, step: 0.1, value: 1.3, unit: 'x' },

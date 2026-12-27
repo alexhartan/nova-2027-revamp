@@ -65,7 +65,7 @@ export class Plunge {
   }
 
   // Screens scrolled since the orb left its dock.
-  private get travelled() {
+  get travelled() {
     return Math.max(this.position - FAREWELL_SCREENS, 0);
   }
 
@@ -78,13 +78,9 @@ export class Plunge {
     return Math.min(this.travelled / (SHRINK_SCREENS + this.drop), 1);
   }
 
-  // The way from the small orb in the middle to the impact, from 0 to 1.
-  get dropped() {
-    return Math.min(Math.max(1 - this.ahead / this.drop, 0), 1);
-  }
-
+  // The orb changes its size on the way from the middle to the impact.
   private get shrunk() {
-    return smoothstep(0, 1, this.dropped);
+    return 1 - smoothstep(0, this.drop, this.ahead);
   }
 
   get shock() {
@@ -188,8 +184,9 @@ export class Plunge {
     return RISE * screens + SINKING * screens ** 2 - this.landed;
   }
 
-  surface(height: number, radius: number) {
-    const ahead = Math.max(this.ahead, 0);
-    return height * (CENTER + RISE * ahead + RUSH * ahead ** 2 - this.landed) + radius;
+  // Where the surface is on the screen, now or with more screens to scroll until the impact.
+  surface(height: number, radius: number, ahead = this.ahead) {
+    const above = Math.max(ahead, 0);
+    return height * (CENTER + RISE * above + RUSH * above ** 2 - this.landed) + radius;
   }
 }

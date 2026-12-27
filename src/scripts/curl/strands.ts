@@ -3,8 +3,9 @@ import { compile, createTexture } from '../scene/gl';
 import { smoothstep } from '../scene/math';
 import { vertexShader } from '../sunrise/shaders';
 import { settings } from '../waves/controls';
-import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS, RAMP } from '../waves/data';
+import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS } from '../waves/data';
 import { MAX_RIDGES, NODES } from '../waves/flight';
+import { createRamp } from '../waves/ramp';
 import type { Curl } from './curl';
 import { lightShader, strandFragmentShader, strandVertexShader } from './shaders';
 
@@ -30,8 +31,7 @@ export const createStrands = async (gl: WebGL2RenderingContext, curl: Curl) => {
   }
   createTexture(gl, PROFILES_UNIT, gl.LINEAR);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, KNOTS, MAX_RIDGES, 0, gl.RGBA, gl.FLOAT, flight.profiles);
-  createTexture(gl, RAMP_UNIT, gl.LINEAR);
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, RAMP.length, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(RAMP.flat()));
+  const paintRamp = createRamp(gl, RAMP_UNIT);
   const energy = createTexture(gl, ENERGY_UNIT, gl.NEAREST);
   const buffer = gl.createFramebuffer();
 
@@ -90,6 +90,7 @@ export const createStrands = async (gl: WebGL2RenderingContext, curl: Curl) => {
     const { left, top } = gl.canvas instanceof HTMLCanvasElement ? gl.canvas.getBoundingClientRect() : { left: 0, top: 0 };
     calmBoxes = measureCalm({ left, top, width, height });
     curl.write();
+    paintRamp();
     for (const [unit, data] of nodeMaps) {
       gl.activeTexture(gl.TEXTURE0 + unit);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, NODES, flight.count, gl.RGBA, gl.FLOAT, data);
