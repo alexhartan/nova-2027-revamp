@@ -4,7 +4,8 @@ import { settings } from './controls';
 import { smoothstep } from '../scene/math';
 import type { Orb } from './orb';
 import { blurShader, starShader } from './shaders';
-import { createDiscs } from '../discs';
+import { createDiscs, DISCS_UNIT } from '../discs';
+import { createStreaks } from './streaks';
 import { createWeave } from './weave';
 
 const WEAVE_UNIT = 1;
@@ -32,7 +33,12 @@ const createLayer = (gl: WebGL2RenderingContext, unit: number) => {
 };
 
 export const createStar = async (gl: WebGL2RenderingContext, sky: Program, orb: Orb) => {
-  const [star, blur, drawDiscs] = await Promise.all([compile(gl, vertexShader, starShader), compile(gl, vertexShader, blurShader), createDiscs(gl, sky, orb)]);
+  const [star, blur, drawDiscs, above] = await Promise.all([
+    compile(gl, vertexShader, starShader),
+    compile(gl, vertexShader, blurShader),
+    createDiscs(gl, sky, orb),
+    createStreaks(gl, orb, DISCS_UNIT),
+  ]);
   const weave = createWeave();
   createTexture(gl, WEAVE_UNIT, gl.LINEAR, gl.REPEAT);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, weave.width, weave.height, 0, gl.RED, gl.UNSIGNED_BYTE, weave.pixels);
@@ -108,5 +114,5 @@ export const createStar = async (gl: WebGL2RenderingContext, sky: Program, orb: 
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   };
 
-  return { below };
+  return { below, above };
 };

@@ -14,7 +14,13 @@ export const mount = mountDawn(
   orbShader,
   bindText,
   async (gl, sky, curl) => {
-    const [star, above] = await Promise.all([createStar(gl, sky, curl), createStrands(gl, curl)]);
-    return { ...star, above };
+    const [star, drawStrands] = await Promise.all([createStar(gl, sky, curl), createStrands(gl, curl)]);
+    return {
+      below: star.below,
+      above: () => {
+        drawStrands();
+        star.above();
+      },
+    };
   },
 );

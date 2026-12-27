@@ -4,7 +4,7 @@ import { mix, smoothstep } from '../scene/math';
 import { frontOf, RIM, RINGS, THICKNESS, writeRipple } from './ripple';
 import { hazeShader, hazeVertexShader, ringFragmentShader, ringVertexShader, SEGMENTS } from './shaders';
 
-const DISCS_UNIT = 9;
+export const DISCS_UNIT = 9;
 const SAMPLES = 4;
 const EYE_HEIGHT = 0.14;
 const FOCUS_TALL = 1.5;

@@ -204,3 +204,46 @@ void main() {
   }
   outColor = vec4(sum / total, 1.0);
 }`;
+
+export const STREAKS = 30;
+
+// Lines of one pixel in the air, white at the bottom and clear at the top.
+export const streakVertexShader = `#version 300 es
+precision highp float;
+
+uniform vec2 uView;
+uniform vec2 uResolution;
+// Place across, top, length and light of each line, in shares of the screen.
+uniform vec4 uStreaks[${STREAKS}];
+out float vLight;
+out float vAlong;
+
+void main() {
+  vec4 streak = uStreaks[gl_InstanceID];
+  vec2 corner = vec2(gl_VertexID % 2, gl_VertexID / 2);
+  float wide = max(round(uResolution.x / uView.x), 1.0);
+  float x = floor(streak.x * uResolution.x) + corner.x * wide;
+  vLight = streak.w;
+  vAlong = corner.y;
+  gl_Position = vec4(2.0 * x / uResolution.x - 1.0, 1.0 - 2.0 * (streak.y + corner.y * streak.z), 0.0, 1.0);
+}`;
+
+export const streakFragmentShader = `#version 300 es
+precision highp float;
+
+uniform vec2 uView;
+uniform vec2 uResolution;
+uniform vec3 uOrb;
+uniform float uPresence;
+uniform sampler2D uDiscs;
+in float vLight;
+in float vAlong;
+out vec4 outColor;
+
+void main() {
+  vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) * uView / uResolution;
+  // The orb hides all lines and the discs hide the far ones.
+  float open = smoothstep(1.0, 1.15, length(p - uOrb.xy) / uOrb.z);
+  open *= 1.0 - textureLod(uDiscs, gl_FragCoord.xy / uResolution, 0.0).a * (1.0 - smoothstep(0.25, 0.4, vLight));
+  outColor = vec4(vec3(vLight * uPresence * open * vAlong * sqrt(vAlong)), 1.0);
+}`;

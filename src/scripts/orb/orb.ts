@@ -70,6 +70,11 @@ const SHINE_LIMIT = 0.8;
 // The header turns dark when the white light reaches it.
 const DAYLIGHT_FLOOD = 0.52;
 
+// Two fast waves in each direction, in shakes per second. The orb never moves more than one pixel.
+const TREMOR = 1;
+const TREMOR_X = [24, 15] as const;
+const TREMOR_Y = [27, 17] as const;
+
 export interface Berth {
   x: number;
   y: number;
@@ -295,6 +300,12 @@ export class Orb extends Dawn {
     this.hideSun();
   }
 
+  // The orb is full of energy while it falls.
+  private tremble([fast, slow]: readonly [number, number]) {
+    const turns = 2 * Math.PI * this.time;
+    return TREMOR * this.plunge.airborne * (0.6 * Math.sin(turns * fast) + 0.4 * Math.sin(turns * slow));
+  }
+
   protected sail() {
     const { berth, dock, height, plunge, radius, width } = this;
     if (!dock || this.voyage <= 0) return;
@@ -303,8 +314,8 @@ export class Orb extends Dawn {
     const y = mix(this.middleY, dock.y, travelled);
     const place = plunge.place(x, y, mix(radius, dock.radius, travelled), berth.radius, width, height);
     this.radius = place.radius;
-    this.middle = place.x;
-    this.apex = place.y - place.radius;
+    this.middle = place.x + this.tremble(TREMOR_X);
+    this.apex = place.y - place.radius + this.tremble(TREMOR_Y);
     this.unit *= (this.radius / radius) ** GLOW_ZOOM;
   }
 }

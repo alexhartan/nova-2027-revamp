@@ -16,6 +16,9 @@ const SHRUNK = 0.11;
 const SETTLED = 0.75;
 const SETTLE_REST = 4;
 const CENTER = 0.5;
+// The air moves past at a constant pace and faster while the page scrolls down.
+const GUST = 0.9;
+const GUST_LIMIT = 2.5;
 
 // The surface comes up fast, slows down and then keeps its speed, so nothing holds the orb at the impact. In screen heights per scrolled screen.
 const RISE = 0.9;
@@ -24,6 +27,7 @@ const RUSH = 0.85;
 export class Plunge {
   private momentum = new Momentum(PACE);
   private light = new Flywheel(FLOOD_GRIP);
+  rushed = 0;
 
   private get position() {
     return this.momentum.journey * PLUNGE_SCREENS;
@@ -61,6 +65,11 @@ export class Plunge {
     return smoothstep(0.1, 0.45, this.fallen) * (1 - smoothstep(0.05, 0.35, this.shock));
   }
 
+  // The orb falls through the air: from the time it leaves its dock until it hits the discs.
+  get airborne() {
+    return smoothstep(0, 0.22, this.fallen) * (1 - smoothstep(0, 0.12, this.shock));
+  }
+
   get burst() {
     return smoothstep(0, 0.1, this.shock) * (1 - smoothstep(0.12, 0.85, this.shock));
   }
@@ -84,7 +93,9 @@ export class Plunge {
   }
 
   follow(scrolled: number, step: number) {
+    const before = this.position;
     this.momentum.follow(scrolled, step);
+    this.rushed += step + Math.min(Math.max(this.position - before, 0) * GUST, GUST_LIMIT * step);
     this.light.follow(this.passed, step);
   }
 
