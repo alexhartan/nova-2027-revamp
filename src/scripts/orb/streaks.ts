@@ -4,8 +4,8 @@ import type { Orb } from './orb';
 import { STREAKS, streakFragmentShader, streakVertexShader } from './shaders';
 
 // The far lines are short, slow and dim, the near ones long, fast and bright. Lengths and top speeds are in screen heights.
-const FAR = { length: 0.0225, speed: 0.28, light: 0.08 };
-const NEAR = { length: 0.17, speed: 1.7, light: 0.3 };
+const FAR = { length: 0.056, speed: 0.28, light: 0.08 };
+const NEAR = { length: 0.425, speed: 1.7, light: 0.3 };
 const FAR_SHARE = 1.7;
 const DESIGN_WIDTH = 1440;
 const FEWEST = 0.4;
@@ -43,8 +43,8 @@ export const createStreaks = async (gl: WebGL2RenderingContext, orb: Orb, discsU
     lines.forEach((line, i) => {
       const length = mix(FAR.length, NEAR.length, line.near);
       line.y -= climbed * mix(FAR.speed, NEAR.speed, line.near);
-      if (line.y < 0) {
-        line.y = 1 + length;
+      if (line.y < 0 || line.y > 1 + length) {
+        line.y = line.y < 0 ? 1 + length : 0;
         line.x = across();
       }
       placed.set([line.x, line.y - length, length, mix(FAR.light, NEAR.light, line.near)], i * 4);
