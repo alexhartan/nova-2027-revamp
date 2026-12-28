@@ -218,6 +218,7 @@
   --lit: calc(1 - var(--away));
   --hushed: calc(min(1, var(--hovered)) * var(--away));
   --heard: calc(1 - var(--hushed));
+  --presence: calc(1 - var(--hushed) * 0.25);
   --weight: 1;
   --before: 0;
   --trim: calc((1 - var(--weight)) * var(--fold));

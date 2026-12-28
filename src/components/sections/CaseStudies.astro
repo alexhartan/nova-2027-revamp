@@ -41,7 +41,7 @@ const cards = studies.map(({ photo, video, ...study }) => {
       {cards.map(({ customer, title, quote, href, logo, image, shade, frame, widths, sizes, sources, kpi }, index) => (
         <li
           style={`--place: ${index + 1}; --stagger: ${60 + index * 90}ms; --shade: ${shade}`}
-          class="pleat h-case before:reach pointer-events-none relative translate-x-(--shift) before:pointer-events-auto before:absolute in-data-veiled:before:pointer-events-none lg:col-span-5 lg:col-start-1 lg:row-start-1"
+          class="pleat h-case before:reach ease-out-gentle pointer-events-none relative translate-x-(--shift) opacity-(--presence) transition-opacity duration-300 motion-reduce:transition-none before:pointer-events-auto before:absolute in-data-veiled:before:pointer-events-none lg:col-span-5 lg:col-start-1 lg:row-start-1"
         >
           <a
             href={href}
@@ -75,7 +75,7 @@ const cards = studies.map(({ photo, video, ...study }) => {
                 </video>
               )}
             </div>
-            <div class="veil absolute inset-0" />
+            <div class="veil ease-out-gentle absolute inset-0 opacity-(--heard) transition-opacity duration-300 motion-reduce:transition-none" />
             <p class="absolute top-7.75 left-7.5 translate-y-(--settle) opacity-(--shown)">
               <span class="font-heading text-case-kpi block">
                 <Amount value={kpi.value} />
