@@ -57,10 +57,10 @@ mission:
     label: Nova's Impact
     href: '#impact'
 kpis:
-  - value: 5x
-    label: Increase in productivity across all tasks
-  - value: 50%
-    label: Reduction in transformation and operational costs
   - value: 8x
     label: Efficiency in preempting and resolving issues
+  - value: 50%
+    label: Reduction in transformation and operational costs
+  - value: 5x
+    label: Increase in productivity across all tasks
 ---
