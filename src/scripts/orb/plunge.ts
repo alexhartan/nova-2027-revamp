@@ -141,8 +141,8 @@ export class Plunge {
   }
 
   // The glow of the discs reaches higher while they are far away, so it rises behind the KPI.
-  get glow() {
-    return smoothstep(0.45, 0.95, this.ahead);
+  glowAt(ahead: number) {
+    return smoothstep(0.45, 0.95, ahead);
   }
 
   get nearing() {

@@ -6,8 +6,8 @@ import type { Orb } from './orb';
 const DEPARTED = 0.04;
 // The KPIs fade out from the time the discs come into view until they are this near to the orb, in screen heights.
 const CLEARANCE = 0.1;
-// The labels turn white when the light of the discs is behind them, in screens to scroll until the impact.
-const BRIGHT = 0.6;
+// The labels turn white when the glow rises behind them, in screens after the orb leaves its dock.
+const BRIGHT = 0.12;
 
 // Seconds: the first KPI follows the line and the bracket. Each change runs in its own time after the orb triggers it.
 const FIRST_DELAY = 0.12;
@@ -45,7 +45,7 @@ export const bindKpi = (section: HTMLElement, orb: Orb) => {
       show(-1);
       kpi.toggleAttribute('data-shown', shown);
     }
-    kpi.toggleAttribute('data-bright', ahead < BRIGHT);
+    kpi.toggleAttribute('data-bright', travelled > BRIGHT);
     if (travelled <= 0) return;
     // The KPIs share the scroll from the first reveal until the discs come into view equally.
     const share = (travelled - DEPARTED) / Math.max(travelled + ahead - sightOf(orb) - DEPARTED, 0.01);

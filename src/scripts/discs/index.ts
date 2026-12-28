@@ -20,6 +20,9 @@ const FAR_GLOW = 0.85;
 const BURST_START = 0.45;
 const BURST_END = 1.25;
 const DISCS_START = 0.4;
+// The glow stands on the bottom of the screen until the discs come into view. It is this many times taller when the orb leaves its dock and shrinks as the orb falls.
+const TALLEST = 2;
+const DAWN_SCREENS = 0.6;
 // The discs are never in view with more screens than this to scroll until the impact.
 const FARTHEST = 2;
 
@@ -128,7 +131,7 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
 
   return () => {
     const { depth, height, middle, middleY, plunge, radius, submerged, time, tremor, width } = orb;
-    const { burst, fallen, glow, nearing, shock, trail, zoom } = plunge;
+    const { ahead, burst, fallen, nearing, shock, trail, travelled, zoom } = plunge;
     sky.use();
     gl.uniform3f(fall, fallen > 0 ? 1 : 0, trail, submerged ? 0 : 1);
     gl.uniform1f(whirl, plunge.whirl);
@@ -150,15 +153,20 @@ export const createDiscs = async (gl: WebGL2RenderingContext, sky: Program, orb:
     gl.uniform3f(impact, surface, focus * mix(BURST_START, BURST_END, smoothstep(0, 0.7, shock)), burst * settings.impactLight);
     const drop = eye + thickness - rings[build.count * 4 - 2]!;
     const nearest = surface + focus * (drop / (1 - RIM) - eye);
+    const sight = sightOf(orb);
+    const seen = lookAt(orb, Math.min(ahead, sight));
+    const stretch = mix(1, TALLEST, smoothstep(0, 1, (ahead - sight) / (travelled + ahead - sight)));
+    const tall = stretch * (mix(1, THINNED, nearing) + FAR_GLOW * plunge.glowAt(Math.min(ahead, sight)) + FLARE * burst);
 
     target.begin();
     for (const { program, at } of scenery) {
       program.use();
       gl.uniform2f(at.view, width, height);
-      gl.uniform4f(at.eye, width / 2, surface, focus, eye);
-      gl.uniform1f(at.thin, mix(1, THINNED, nearing) + FAR_GLOW * glow + FLARE * burst);
+      if (program === haze) gl.uniform4f(at.eye, width / 2, seen.surface, focus, seen.eye);
+      else gl.uniform4f(at.eye, width / 2, surface, focus, eye);
+      gl.uniform1f(at.thin, tall);
       gl.uniform1f(at.zoom, zoom);
-      gl.uniform1f(at.glow, settings.surfaceGlow);
+      gl.uniform1f(at.glow, settings.surfaceGlow * smoothstep(0, DAWN_SCREENS, travelled));
       gl.uniform3f(at.build, build.pitch, build.gap, thickness);
       gl.uniform1f(at.front, progress * speed);
       gl.uniform3f(at.impact, settings.impactLight * smoothstep(0, 0.05, shock) * (1 - 0.5 * smoothstep(0.2, 1, shock)), settings.impactLight * burst, nearing);
