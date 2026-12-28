@@ -30,11 +30,14 @@
   --text-body: 1rem;
   --text-body--line-height: 1.4;
   --text-body--letter-spacing: -0.02em;
+  --text-intro: 1.15rem;
+  --text-intro--line-height: 1.4;
+  --text-intro--letter-spacing: -0.02em;
 
   --text-title: clamp(2.75rem, 5.6vw, 7rem);
   --text-title--line-height: 0.9;
   --text-title--letter-spacing: -0.01em;
-  --text-lede: clamp(1rem, 1.25vw, 1.375rem);
+  --text-lede: clamp(1.15rem, 1.4375vw, 1.58125rem);
   --text-lede--line-height: 1.35;
   --text-step: clamp(2rem, min(4vw, 7lvh), 5rem);
   --text-step--line-height: 1;
@@ -92,7 +95,7 @@
 
   --container-logo: 7.5vw;
   --container-headline: 9.4em;
-  --container-lede: 24.3125rem;
+  --container-lede: 27.9594rem;
   --container-title: 10.6em;
   --container-caption: 8.5rem;
   --container-customers: 72rem;
