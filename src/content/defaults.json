@@ -1,5 +1,12 @@
 {
-  "waves-orb": {},
+  "waves-orb": {
+    "density": 13,
+    "color0": 3849115,
+    "color1": 9757024,
+    "color2": 14666072,
+    "color3": 16752501,
+    "color4": 9680997
+  },
   "orb": {},
   "waves": {},
   "sunrise": {}
