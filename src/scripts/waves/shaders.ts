@@ -2,6 +2,7 @@ import { calmShader } from '../scene/calm';
 import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS, X_END, X_START } from './data';
 import { MAX_RIDGES, NODES } from './flight';
 import { hueShader } from './hue';
+import { maskShader } from './mask';
 
 const float = (value: number) => value.toFixed(4);
 
@@ -29,6 +30,7 @@ uniform float uBrightness;
 uniform float uGamma;
 ${calmShader}
 ${hueShader}
+${maskShader}
 out vec4 outColor;
 
 const float MAX_RIDGES = ${float(MAX_RIDGES)};
@@ -103,6 +105,7 @@ void main() {
   color *= (1.0 - pow(1.0 - pow(peak, 1.0 / uGamma), uBrightness)) / peak;
   float luminance = dot(pow(color, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722));
   color *= mix(1.0, min(1.0, pow(READABLE_LUMINANCE / max(luminance, 1e-4), 1.0 / 2.2)), calm);
+  color *= maskAt(uv.x);
 
   float grain = hash(gl_FragCoord.xy + fract(uTime) * 61.0) + hash(gl_FragCoord.yx + fract(uTime) * 47.0 + 11.0) - 1.0;
   outColor = vec4(mix(color + grain / 255.0, INK, uFade), 1.0);

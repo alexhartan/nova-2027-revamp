@@ -2,6 +2,7 @@ import { calmShader } from '../scene/calm';
 import { DESIGN_HEIGHT, DESIGN_WIDTH, KNOTS } from '../waves/data';
 import { MAX_RIDGES, NODES } from '../waves/flight';
 import { hueShader } from '../waves/hue';
+import { maskShader } from '../waves/mask';
 
 const float = (value: number) => value.toFixed(4);
 
@@ -100,6 +101,7 @@ uniform float uGamma;
 out vec4 outColor;
 ${calmShader}
 ${hueShader}
+${maskShader}
 uniform float uCalming;
 const vec2 DESIGN = vec2(${float(DESIGN_WIDTH)}, ${float(DESIGN_HEIGHT)});
 const float READABLE_LUMINANCE = 0.16;
@@ -127,5 +129,7 @@ void main() {
   color *= (1.0 - pow(1.0 - pow(peak, 1.0 / uGamma), uBrightness)) / peak;
   float luminance = dot(pow(color, vec3(2.2)), vec3(0.2126, 0.7152, 0.0722));
   color *= mix(1.0, min(1.0, pow(READABLE_LUMINANCE / max(luminance, 1e-4), 1.0 / 2.2)), calm);
+  // The mask belongs to the hero, so it goes as the waves curl into the orb.
+  color *= mix(1.0, maskAt(uv.x), uCalming);
   outColor = vec4(color, 1.0);
 }`;
