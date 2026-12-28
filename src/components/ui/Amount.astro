@@ -1,0 +1,12 @@
+---
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+const count = `${parseInt(value)}`;
+const unit = value.slice(count.length);
+---
+
+{count}
+<span class:list={[unit === '%' && 'text-kpi-percent font-medium']}>{unit}</span>

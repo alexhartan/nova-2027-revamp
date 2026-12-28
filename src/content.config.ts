@@ -31,6 +31,28 @@ const pages = defineCollection({
           label: z.string().regex(/^\S+( \S+){2,}$/, 'Use three words or more, the label fills three rows'),
         }),
       ),
+      cases: z.object({
+        label: z.string(),
+        studies: z
+          .array(
+            z.object({
+              customer: z.string(),
+              title: z.string(),
+              href: z.url(),
+              logo: z.object({ image: image(), width: z.number() }),
+              photo: z.object({
+                image: image(),
+                focus: z.string(),
+                zoom: z.number().default(1),
+                mirrored: z.boolean().default(false),
+                shade: z.string().default('50%'),
+              }),
+              video: z.string().optional(),
+              kpi: z.object({ value: z.string().regex(/^\d+\D*$/), label: z.string() }),
+            }),
+          )
+          .length(3),
+      }),
       journey: z.object({
         label: z.string(),
         steps: z.array(z.object({ title: z.string(), text: z.string() })),

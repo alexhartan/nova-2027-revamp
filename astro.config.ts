@@ -27,7 +27,8 @@ export default defineConfig({
         variants: [
           { src: ['./src/assets/fonts/KMR-Apparat-Regular.woff2'], weight: 400, style: 'normal' },
           { src: ['./src/assets/fonts/KMR-Apparat-Light.woff2'], weight: 300, style: 'normal' },
-          { src: ['./src/assets/fonts/KMR-Apparat-Book-Percent.woff2'], weight: 500, style: 'normal', unicodeRange: ['U+0025'] },
+          { src: ['./src/assets/fonts/KMR-Apparat-Book.woff2'], weight: 500, style: 'normal' },
+          { src: ['./src/assets/fonts/KMR-Apparat-Medium.woff2'], weight: 600, style: 'normal' },
         ],
       },
       fallbacks: ['Arial', 'sans-serif'],

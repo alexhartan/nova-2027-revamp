@@ -63,4 +63,48 @@ kpis:
     label: Reduction in transformation and operational costs
   - value: 5x
     label: Increase in productivity across all tasks
+cases:
+  label: Case Studies
+  studies:
+    - customer: Haas
+      title: Streamlining critical processes and accelerating fulfillment
+      href: https://www.novaintelligence.com/customers/haas
+      logo:
+        image: ../../assets/logos/haas.png
+        width: 106
+      photo:
+        image: ../../assets/cases/haas.png
+        focus: 37.2%
+        zoom: 1.118
+      video: haas
+      kpi:
+        value: 8x
+        label: Productivity across all tasks
+    - customer: Festo
+      title: Bringing SAP private-cloud readiness forward by 2 years
+      href: https://www.novaintelligence.com/customers/festo-de
+      logo:
+        image: ../../assets/logos/festo.svg
+        width: 107
+      photo:
+        image: ../../assets/cases/festo.png
+        focus: 85.3%
+        shade: 90%
+      kpi:
+        value: 5x
+        label: Productivity boost across tasks
+    - customer: Kion Group
+      title: Improving quality and governing Clean Core worldwide
+      href: https://www.novaintelligence.com/customers/kion
+      logo:
+        image: ../../assets/logos/kion-wordmark.svg
+        width: 98
+      photo:
+        image: ../../assets/cases/kion.png
+        focus: 83.5%
+        shade: 90%
+        mirrored: true
+      kpi:
+        value: 86%
+        label: Reduction in SAP task time
 ---

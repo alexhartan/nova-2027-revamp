@@ -3,7 +3,7 @@
 @custom-variant short (@media (max-height: 30rem));
 @custom-variant staged {
   @media (prefers-reduced-motion: no-preference) and (not (scripting: none)) {
-    &:not([data-static] *) {
+    &:not([data-static] *, :where(:root:has([data-static]) *)) {
       @slot;
     }
   }
@@ -46,6 +46,17 @@
   --text-kpi-percent: 0.718em;
   --text-kpi-label: clamp(0.675rem, 0.736vw, 1.17rem);
   --text-kpi-label--line-height: 1.1;
+  --text-overline: 1.125rem;
+  --text-overline--line-height: 0.9;
+  --text-overline--letter-spacing: 0.1em;
+  --text-case: 1.625rem;
+  --text-case--line-height: 1.08;
+  --text-case--letter-spacing: -0.01em;
+  --text-case-fluid: clamp(1.125rem, 2.84vw - 0.625rem, 1.875rem);
+  --text-case-kpi: 4.5rem;
+  --text-case-kpi--line-height: 0.9;
+  --text-case-kpi-label: 0.8125rem;
+  --text-case-kpi-label--line-height: 1.1;
   --text-eyebrow: 0.875rem;
   --text-eyebrow--line-height: 1.3;
   --text-caption: 0.8125rem;
@@ -66,6 +77,7 @@
   --spacing-bracket: 0.104em;
   --spacing-bracket-gap: 0.083em;
   --spacing-kpi-gap: 0.14em;
+  --spacing-case: 32.8125rem;
   --spacing-horizon: 55svh;
   --spacing-below-header: 10svh;
   --spacing-headroom: clamp(0rem, 27svh - 10.3rem, 2.5rem);
@@ -79,10 +91,13 @@
   --container-statement: 18.7em;
   --container-note: 28.5em;
   --container-step: 22rem;
+  --container-cases: 90rem;
+  --container-case-title: 10.4em;
   --container-panel: 18rem;
   --spacing-panel-body: calc(100svh - 9rem);
 
   --radius-control: 0.25rem;
+  --radius-case: 1rem;
   --blur-glass: 10px;
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
@@ -123,6 +138,94 @@
       opacity: 0;
     }
   }
+}
+
+@property --veil-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 270deg;
+}
+
+@property --veil-clear {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 50%;
+}
+
+/* Three cards on 12 columns with a gap of 2rem: the open card has 5 columns, the other two share 7. Each card keeps the width of 5 columns; a folded card is clipped by --fold and the cards after it move, so no layout runs during the transition. */
+@utility accordion {
+  --open: 1;
+  --pace: 0ms;
+  --linger: 150ms;
+  --fold: 0px;
+
+  @variant lg {
+    --fold: calc((100cqi + 2rem) / 8);
+  }
+
+  @variant motion-safe {
+    --pace: 700ms;
+  }
+
+  &:has(> :nth-child(2) > :focus-visible) {
+    --open: 2;
+  }
+
+  &:has(> :nth-child(3) > :focus-visible) {
+    --open: 3;
+  }
+
+  @media (hover: hover) {
+    &:has(> :nth-child(1) > :hover) {
+      --open: 1;
+    }
+
+    &:has(> :nth-child(2) > :hover) {
+      --open: 2;
+    }
+
+    &:has(> :nth-child(3) > :hover) {
+      --open: 3;
+    }
+  }
+
+  &:has(> * > :is(:hover, :focus-visible)) {
+    --linger: 0ms;
+  }
+}
+
+@utility pleat {
+  --folded: 0;
+  --shift: 0px;
+  --trim: calc(var(--folded) * var(--fold));
+  --pan: calc(var(--trim) / -2);
+  --shown: calc(1 - var(--folded));
+  --settle: calc(var(--folded) * 1rem);
+  --cue: calc(var(--linger) + var(--shown) * var(--pace) * 0.4);
+  --cue-pace: calc((0.3 + var(--shown) * 0.4) * var(--pace));
+  --measure: min(var(--container-case-title), 100% - var(--fold));
+
+  @variant lg {
+    --folded: min(1, max(var(--open) - var(--place), var(--place) - var(--open)));
+    --shift: calc(((var(--place) - 1) * 7 / 3 + clamp(0, var(--place) - var(--open), 1)) * var(--fold));
+  }
+}
+
+@utility trim {
+  clip-path: inset(0 var(--trim) 0 0);
+  transition-property: clip-path;
+}
+
+@utility trim-* {
+  clip-path: inset(0 var(--trim) 0 0 round --value(--radius-*));
+  transition-property: clip-path;
+}
+
+@utility veil {
+  --veil-angle: calc(270deg - var(--folded) * 90deg);
+  --veil-clear: calc((100% - var(--shade)) * var(--shown));
+  background-image: linear-gradient(var(--veil-angle), transparent var(--veil-clear), black);
+  transition-property: --veil-angle, --veil-clear;
 }
 
 @utility docked {

@@ -1,0 +1,114 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { Image, Picture } from 'astro:assets';
+import Amount from '../ui/Amount.astro';
+
+type Props = CollectionEntry<'pages'>['data']['cases'];
+
+const { label, studies } = Astro.props;
+const clips = import.meta.glob<string>('../../assets/cases/*.{webm,mp4}', { eager: true, query: '?url', import: 'default' });
+const HEIGHT = 525;
+
+const cards = studies.map(({ photo, video, ...study }) => {
+  const { image, focus, zoom, mirrored, shade } = photo;
+  const span = Math.round((HEIGHT * zoom * image.width) / image.height);
+  return {
+    ...study,
+    image,
+    shade,
+    frame: `--focus: ${focus}; --zoom: ${mirrored ? -zoom : zoom} ${zoom}`,
+    widths: [...new Set([1, 1.5, 2].map((density) => Math.min(Math.round(span * density), image.width)))],
+    sizes: `(min-width: 64rem) ${span}px, max(100vw, ${span}px)`,
+    sources: video ? ['webm', 'mp4'].map((format) => ({ src: clips[`../../assets/cases/${video}.${format}`], type: `video/${format}` })) : [],
+  };
+});
+---
+
+<section id="results" aria-labelledby="results-label" class="bg-paper relative overflow-x-clip px-5 pt-43 pb-29 md:px-8">
+  <div class="max-w-cases mx-auto">
+    <h2 id="results-label" class="font-heading text-overline text-ink/50 mb-4.25 font-semibold uppercase">
+      {label}
+    </h2>
+    <ul class="accordion @container grid gap-8 lg:grid-cols-12">
+      {cards.map(({ customer, title, href, logo, image, shade, frame, widths, sizes, sources, kpi }, index) => (
+        <li
+          style={`--place: ${index + 1}; --shade: ${shade}`}
+          class="pleat h-case translate-x-(--shift) transition-transform delay-(--linger) duration-(--pace) ease-in-out-soft lg:col-span-5 lg:col-start-1 lg:row-start-1"
+        >
+          <a
+            href={href}
+            class="trim-case rounded-case bg-ink text-paper outline-paper -outline-offset-8 relative block h-full overflow-hidden delay-(--linger) duration-(--pace) ease-in-out-soft"
+          >
+            <div class="absolute inset-0 translate-x-(--pan) transition-transform delay-(--linger) duration-(--pace) ease-in-out-soft">
+              <Picture
+                src={image}
+                alt=""
+                formats={['avif', 'webp']}
+                widths={widths}
+                sizes={sizes}
+                quality={80}
+                style={frame}
+                class="size-full origin-bottom scale-(--zoom) object-cover object-(--focus)"
+              />
+              {sources.length > 0 && (
+                <video
+                  data-preview
+                  muted
+                  loop
+                  playsinline
+                  disablepictureinpicture
+                  preload="none"
+                  aria-hidden="true"
+                  class="absolute inset-0 size-full object-cover opacity-0 transition-opacity delay-(--cue) duration-(--cue-pace) ease-out-gentle data-live:opacity-(--shown)"
+                >
+                  {sources.map((source) => (
+                    <source {...source} />
+                  ))}
+                </video>
+              )}
+            </div>
+            <div class="veil absolute inset-0 delay-(--linger) duration-(--pace) ease-in-out-soft" />
+            <p class="absolute top-7.75 left-7.5 translate-y-(--settle) opacity-(--shown) transition delay-(--cue) duration-(--cue-pace) ease-out-gentle">
+              <span class="font-heading text-case-kpi block">
+                <Amount value={kpi.value} />
+              </span>
+              <span class="text-case-kpi-label max-w-caption mt-1 block font-medium text-balance">{kpi.label}</span>
+            </p>
+            <div class="absolute inset-x-7.5 bottom-7.25">
+              <Image
+                src={logo.image}
+                alt={customer}
+                width={logo.width}
+                height={Math.round((logo.width * logo.image.height) / logo.image.width)}
+                {...(logo.image.format !== 'svg' && { densities: [1, 2, 3] })}
+              />
+              <div class="trim bg-paper/20 mt-5 mb-4.75 h-px delay-(--linger) duration-(--pace) ease-in-out-soft" />
+              <h3 class="font-heading text-case lg:text-case-fluid max-w-(--measure) font-medium">{title}</h3>
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div class="mt-8 invert">
+      <slot />
+    </div>
+  </div>
+</section>
+
+<script>
+  const previews = document.querySelectorAll<HTMLVideoElement>('[data-preview]');
+
+  if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const observer = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) {
+        const preview = target as HTMLVideoElement;
+        if (isIntersecting) preview.play().catch(() => {});
+        else preview.pause();
+      }
+    });
+    for (const preview of previews) {
+      preview.addEventListener('playing', () => (preview.dataset.live = ''), { once: true });
+      observer.observe(preview);
+    }
+  }
+</script>

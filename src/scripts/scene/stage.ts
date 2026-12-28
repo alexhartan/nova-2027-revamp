@@ -76,10 +76,17 @@ export const mountStage = async (
   };
 
   document.addEventListener('visibilitychange', sync);
-  new IntersectionObserver(([entry]) => {
-    visible = entry?.isIntersecting ?? true;
-    sync();
-  }).observe(canvas);
+  new IntersectionObserver(
+    ([entry]) => {
+      visible = entry?.isIntersecting ?? true;
+      if (!visible && !lost) {
+        world.jumpTo(scrolled());
+        renderer.draw();
+      }
+      sync();
+    },
+    { rootMargin: '-1px' },
+  ).observe(canvas);
   const observer = new ResizeObserver(() => {
     if (lost) return;
     resize();
