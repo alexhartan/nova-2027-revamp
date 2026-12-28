@@ -93,7 +93,7 @@ cases:
         shade: 90%
       kpi:
         value: 5x
-        label: Productivity boost across tasks
+        label: Productivity across tasks
     - customer: Kion Group
       title: Improving quality and governing Clean Core worldwide
       quote: It feels like we’ve hired an entire team of capable colleagues

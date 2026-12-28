@@ -46,7 +46,7 @@
   --text-kpi-percent: 0.718em;
   --text-kpi-label: clamp(0.8125rem, 0.267vw + 0.75rem, 1.17rem);
   --text-kpi-label--line-height: 1.1;
-  --text-overline: 1.125rem;
+  --text-overline: 0.875rem;
   --text-overline--line-height: 0.9;
   --text-overline--letter-spacing: 0.1em;
   --text-case: 1.625rem;
@@ -58,7 +58,7 @@
   --text-case-quote--letter-spacing: -0.01em;
   --text-case-kpi: 4.05rem;
   --text-case-kpi--line-height: 0.9;
-  --text-case-kpi-label: 0.8125rem;
+  --text-case-kpi-label: 1rem;
   --text-case-kpi-label--line-height: 1.1;
   --text-eyebrow: 0.875rem;
   --text-eyebrow--line-height: 1.3;
