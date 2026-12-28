@@ -6,9 +6,12 @@
     "color0": 3849115,
     "color1": 4236625,
     "color2": 10413644,
-    "color3": 16024402,
+    "color3": 15697239,
     "color4": 3568183,
-    "colorSpeed": 1.5
+    "colorSpeed": 1.5,
+    "brightness": 1.2,
+    "gamma": 1.2,
+    "fallShrink": 50
   },
   "orb": {},
   "waves": {},
