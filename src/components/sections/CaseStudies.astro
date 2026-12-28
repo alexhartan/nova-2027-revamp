@@ -82,7 +82,7 @@ const cards = studies.map(({ photo, video, ...study }) => {
               </span>
               <span class="text-case-kpi-label text-paper/80 max-w-caption mt-1 block font-medium text-balance">{kpi.label}</span>
             </p>
-            <div class="absolute inset-x-7.5 bottom-7.25">
+            <div class="ease-out-gentle absolute inset-x-7.5 bottom-7.25 opacity-(--heard) transition-opacity duration-300 motion-reduce:transition-none">
               <Image
                 src={logo.image}
                 alt={customer}
@@ -91,13 +91,11 @@ const cards = studies.map(({ photo, video, ...study }) => {
                 {...(logo.image.format !== 'svg' && { densities: [1, 2, 3] })}
               />
               <div class="trim bg-paper/20 mt-5 mb-4.75 h-px" />
-              <div class="font-heading text-case lg:text-case-fluid ease-out-gentle grid font-medium *:col-start-1 *:row-start-1">
-                <h3 class="max-w-(--measure) translate-y-(--title-sink) opacity-(--away) transition delay-(--title-cue) duration-(--title-pace) motion-reduce:transition-none">
-                  {title}
-                </h3>
+              <div class="font-heading text-case lg:text-case-fluid grid font-normal *:col-start-1 *:row-start-1">
+                <h3 class="max-w-(--measure) swap-headline motion-reduce:transition-none">{title}</h3>
                 <p
                   class:list={[
-                    'translate-y-(--quote-sink) text-balance opacity-(--lit) transition delay-(--quote-cue) duration-(--quote-pace) motion-reduce:transition-none',
+                    'swap-quote text-balance motion-reduce:transition-none',
                     quote.length < 40 ? 'text-case-quote max-w-quote-short' : 'max-w-quote',
                   ]}
                 >

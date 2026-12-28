@@ -216,12 +216,8 @@
 @utility pleat {
   --away: min(1, max(var(--hovered) - var(--place), var(--place) - var(--hovered)));
   --lit: calc(1 - var(--away));
-  --title-sink: calc(var(--lit) * 0.75rem);
-  --title-pace: calc(200ms + var(--away) * 200ms);
-  --title-cue: calc(var(--away) * 160ms);
-  --quote-sink: calc(var(--away) * 1.25rem);
-  --quote-pace: calc(200ms + var(--lit) * 250ms);
-  --quote-cue: calc(var(--lit) * 160ms);
+  --hushed: calc(min(1, var(--hovered)) * var(--away));
+  --heard: calc(1 - var(--hushed));
   --weight: 1;
   --before: 0;
   --trim: calc((1 - var(--weight)) * var(--fold));
@@ -254,6 +250,22 @@
 /* The cards share the gap between them, so the cursor is always on a card. */
 @utility reach {
   inset: 0 calc(var(--trim) - 1rem) 0 -1rem;
+}
+
+/* The headline sinks and the quote rises in its place. The other two cards only fade; their quote moves back when it is out of sight. */
+@utility swap-headline {
+  opacity: calc(1 - min(1, var(--hovered)));
+  translate: 0 calc(var(--lit) * 0.75rem);
+  transition: calc(200ms + var(--away) * 200ms) var(--ease-out-gentle) calc((1 - min(1, var(--hovered))) * 160ms);
+  transition-property: opacity, translate;
+}
+
+@utility swap-quote {
+  opacity: var(--lit);
+  translate: 0 calc(var(--away) * 1.25rem);
+  transition:
+    opacity calc(200ms + var(--lit) * 250ms) var(--ease-out-gentle) calc(var(--lit) * 160ms),
+    translate calc((200ms + var(--lit) * 250ms) * (1 - var(--hushed))) var(--ease-out-gentle) calc(var(--lit) * 160ms + var(--hushed) * 300ms);
 }
 
 @utility trim {
