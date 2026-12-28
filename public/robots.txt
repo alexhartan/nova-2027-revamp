@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://alexhartan.github.io/nova-solex-revamp/sitemap-index.xml
+Sitemap: https://alexhartan.github.io/nova-2027-revamp/sitemap-index.xml
