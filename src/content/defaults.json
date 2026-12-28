@@ -1,11 +1,13 @@
 {
   "waves-orb": {
     "density": 13,
+    "curvature": 1.1,
     "color0": 3849115,
     "color1": 9757024,
     "color2": 14666072,
-    "color3": 16752501,
-    "color4": 9680997
+    "color3": 16748375,
+    "color4": 9680997,
+    "colorSpeed": 1.5
   },
   "orb": {},
   "waves": {},
