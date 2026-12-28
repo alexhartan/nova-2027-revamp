@@ -29,23 +29,23 @@ const cards = studies.map(({ photo, video, ...study }) => {
   <section
     data-cases
     aria-labelledby="results-label"
-    class="bg-paper staged:sticky staged:top-0 ease-out-soft grid min-h-svh grid-cols-1 grid-rows-centered overflow-x-clip px-5 duration-200 in-data-veiled:opacity-0 in-data-veiled:transition-opacity md:px-8"
+    class="bg-paper staged:sticky staged:top-0 ease-out-soft grid min-h-svh grid-cols-1 grid-rows-centered overflow-x-clip px-5 transition-opacity duration-350 in-data-veiled:opacity-0 in-data-veiled:duration-200 md:px-8"
   >
     <h2
       id="results-label"
       class="font-heading text-overline text-ink/50 max-w-cases mx-auto mt-18 mb-4.25 w-full self-end overflow-hidden font-semibold uppercase"
     >
-      <span class="ease-out-gentle block transition duration-800 in-data-veiled:translate-y-full in-data-veiled:duration-200">{label}</span>
+      <span class="ease-out-gentle block transition duration-400 in-data-veiled:translate-y-full in-data-veiled:duration-200">{label}</span>
     </h2>
     <ul class="accordion @container max-w-cases ease-out-soft mx-auto grid w-full gap-8 motion-safe:duration-500 lg:grid-cols-12">
-      {cards.map(({ customer, title, href, logo, image, shade, frame, widths, sizes, sources, kpi }, index) => (
+      {cards.map(({ customer, title, quote, href, logo, image, shade, frame, widths, sizes, sources, kpi }, index) => (
         <li
-          style={`--place: ${index + 1}; --stagger: ${150 + index * 110}ms; --shade: ${shade}`}
+          style={`--place: ${index + 1}; --stagger: ${60 + index * 90}ms; --shade: ${shade}`}
           class="pleat h-case before:reach pointer-events-none relative translate-x-(--shift) before:pointer-events-auto before:absolute in-data-veiled:before:pointer-events-none lg:col-span-5 lg:col-start-1 lg:row-start-1"
         >
           <a
             href={href}
-            class="trim-case rounded-case bg-ink text-paper outline-paper -outline-offset-8 ease-out-gentle pointer-events-auto relative block h-full overflow-hidden transition delay-(--stagger) duration-800 in-data-veiled:pointer-events-none in-data-veiled:translate-y-10 in-data-veiled:scale-97 in-data-veiled:opacity-0 in-data-veiled:delay-0 in-data-veiled:duration-200"
+            class="trim-case rounded-case bg-ink text-paper outline-paper -outline-offset-8 ease-out-gentle pointer-events-auto relative block h-full overflow-hidden transition delay-(--stagger) duration-600 in-data-veiled:pointer-events-none in-data-veiled:translate-y-10 in-data-veiled:scale-97 in-data-veiled:opacity-0 in-data-veiled:delay-0 in-data-veiled:duration-200"
           >
             <div class="absolute inset-0 translate-x-(--pan)">
               <Picture
@@ -91,7 +91,19 @@ const cards = studies.map(({ photo, video, ...study }) => {
                 {...(logo.image.format !== 'svg' && { densities: [1, 2, 3] })}
               />
               <div class="trim bg-paper/20 mt-5 mb-4.75 h-px" />
-              <h3 class="font-heading text-case lg:text-case-fluid max-w-(--measure) font-medium">{title}</h3>
+              <div class="font-heading text-case lg:text-case-fluid ease-out-gentle grid font-medium *:col-start-1 *:row-start-1">
+                <h3 class="max-w-(--measure) translate-y-(--title-sink) opacity-(--away) transition delay-(--title-cue) duration-(--title-pace) motion-reduce:transition-none">
+                  {title}
+                </h3>
+                <p
+                  class:list={[
+                    'translate-y-(--quote-sink) text-balance opacity-(--lit) transition delay-(--quote-cue) duration-(--quote-pace) motion-reduce:transition-none',
+                    quote.length < 40 ? 'text-case-quote max-w-quote-short' : 'max-w-quote',
+                  ]}
+                >
+                  “{quote}”
+                </p>
+              </div>
             </div>
           </a>
         </li>

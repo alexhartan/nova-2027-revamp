@@ -38,6 +38,7 @@ const pages = defineCollection({
             z.object({
               customer: z.string(),
               title: z.string(),
+              quote: z.string(),
               href: z.url(),
               logo: z.object({ image: image(), width: z.number() }),
               photo: z.object({

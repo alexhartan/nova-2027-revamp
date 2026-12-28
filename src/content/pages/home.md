@@ -68,6 +68,7 @@ cases:
   studies:
     - customer: Haas
       title: Streamlining critical processes and accelerating fulfillment
+      quote: Nova is like giving you superpowers
       href: https://www.novaintelligence.com/customers/haas
       logo:
         image: ../../assets/logos/haas.png
@@ -81,6 +82,7 @@ cases:
         label: Productivity across all tasks
     - customer: Festo
       title: Bringing SAP private-cloud readiness forward by 2 years
+      quote: With Nova, our developers have delivered results within 1-2 weeks.
       href: https://www.novaintelligence.com/customers/festo-de
       logo:
         image: ../../assets/logos/festo.svg
@@ -94,6 +96,7 @@ cases:
         label: Productivity boost across tasks
     - customer: Kion Group
       title: Improving quality and governing Clean Core worldwide
+      quote: It feels like we’ve hired an entire team of capable colleagues
       href: https://www.novaintelligence.com/customers/kion
       logo:
         image: ../../assets/logos/kion-wordmark.svg

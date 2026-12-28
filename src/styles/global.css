@@ -53,6 +53,9 @@
   --text-case--line-height: 1.08;
   --text-case--letter-spacing: -0.01em;
   --text-case-fluid: clamp(1.125rem, 2.84vw - 0.625rem, 1.875rem);
+  --text-case-quote: clamp(1.4375rem, 3.6vw - 0.8rem, 2.375rem);
+  --text-case-quote--line-height: 1;
+  --text-case-quote--letter-spacing: -0.01em;
   --text-case-kpi: 4.05rem;
   --text-case-kpi--line-height: 0.9;
   --text-case-kpi-label: 0.8125rem;
@@ -98,6 +101,8 @@
   --container-step: 22rem;
   --container-cases: 90rem;
   --container-case-title: 10.4em;
+  --container-quote: 13.5em;
+  --container-quote-short: 9em;
   --container-panel: 18rem;
   --spacing-panel-body: calc(100svh - 9rem);
 
@@ -161,6 +166,7 @@
 @utility accordion {
   --first: 0.3333;
   --second: 0.3333;
+  --hovered: 0;
   --fold: 0px;
   transition-property: --first, --second;
 
@@ -168,28 +174,39 @@
     --fold: calc((100cqi + 2rem) / 8);
   }
 
+  &:has(> :nth-child(1) > :focus-visible) {
+    --hovered: 1;
+    --first: 1;
+    --second: 0;
+  }
+
   &:has(> :nth-child(2) > :focus-visible) {
+    --hovered: 2;
     --first: 0;
     --second: 1;
   }
 
   &:has(> :nth-child(3) > :focus-visible) {
+    --hovered: 3;
     --first: 0;
     --second: 0;
   }
 
   @media (hover: hover) {
     &:has(> :nth-child(1):hover) {
+      --hovered: 1;
       --first: 1;
       --second: 0;
     }
 
     &:has(> :nth-child(2):hover) {
+      --hovered: 2;
       --first: 0;
       --second: 1;
     }
 
     &:has(> :nth-child(3):hover) {
+      --hovered: 3;
       --first: 0;
       --second: 0;
     }
@@ -197,6 +214,14 @@
 }
 
 @utility pleat {
+  --away: min(1, max(var(--hovered) - var(--place), var(--place) - var(--hovered)));
+  --lit: calc(1 - var(--away));
+  --title-sink: calc(var(--lit) * 0.75rem);
+  --title-pace: calc(200ms + var(--away) * 200ms);
+  --title-cue: calc(var(--away) * 160ms);
+  --quote-sink: calc(var(--away) * 1.25rem);
+  --quote-pace: calc(200ms + var(--lit) * 250ms);
+  --quote-cue: calc(var(--lit) * 160ms);
   --weight: 1;
   --before: 0;
   --trim: calc((1 - var(--weight)) * var(--fold));
@@ -240,7 +265,9 @@
 }
 
 @utility veil {
-  background-image: linear-gradient(calc(180deg + var(--turn) * 90deg), transparent calc((100% - var(--shade)) * var(--turn)), black);
+  background-image:
+    linear-gradient(to top, rgb(0 0 0 / calc(var(--turn) * 0.75)), transparent 55%),
+    linear-gradient(calc(180deg + var(--turn) * 90deg), transparent calc((100% - var(--shade)) * var(--turn)), black);
 }
 
 @utility docked {
