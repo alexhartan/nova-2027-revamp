@@ -10,8 +10,8 @@
 }
 
 @theme inline {
-  --spacing-tour: calc(535lvh + var(--drop));
-  --spacing-tour-brief: calc(495lvh + var(--drop));
+  --spacing-tour: calc(535lvh + var(--spacing-dwell) + var(--drop));
+  --spacing-tour-brief: calc(495lvh + var(--spacing-dwell) + var(--drop));
 }
 
 @theme {
@@ -41,10 +41,10 @@
   --text-statement: clamp(1.75rem, 3.264vw, 4.5rem);
   --text-statement--line-height: 1.16;
   --text-statement--letter-spacing: -0.045em;
-  --text-kpi: clamp(2.34rem, 4.075vw, 6.48rem);
+  --text-kpi: clamp(2.34rem, min(9.5vw, 1.9vw + 3.45rem), 6.48rem);
   --text-kpi--line-height: 0.9;
   --text-kpi-percent: 0.718em;
-  --text-kpi-label: clamp(0.675rem, 0.736vw, 1.17rem);
+  --text-kpi-label: clamp(0.8125rem, 0.267vw + 0.75rem, 1.17rem);
   --text-kpi-label--line-height: 1.1;
   --text-overline: 1.125rem;
   --text-overline--line-height: 0.9;
@@ -77,9 +77,10 @@
   --spacing-bracket: 0.104em;
   --spacing-bracket-gap: 0.083em;
   --spacing-kpi-gap: 0.14em;
-  --spacing-case: clamp(22rem, 100svh - 12rem, 32.8125rem);
+  --spacing-case: clamp(18rem, 100svh - 13.25rem, 32.8125rem);
   --spacing-dawn: 50lvh;
-  --spacing-arrival: 150lvh;
+  --spacing-dwell: 40lvh;
+  --spacing-arrival: 190lvh;
   --spacing-hold: 90lvh;
   --grid-template-rows-centered: 1fr auto 1fr;
   --spacing-horizon: 55svh;
@@ -147,19 +148,19 @@
 @property --first {
   syntax: '<number>';
   inherits: true;
-  initial-value: 1;
+  initial-value: 0.3333;
 }
 
 @property --second {
   syntax: '<number>';
   inherits: true;
-  initial-value: 0;
+  initial-value: 0.3333;
 }
 
-/* Three cards on 12 columns with a gap of 2rem: the open card has 5 columns, the other two share 7. Each card keeps the width of 5 columns; a folded card is clipped by --fold and the cards after it move, so no layout runs during the transition. Only the weights of the first two cards change over time and all the rest comes from them, so the gaps stay constant, also when the cursor changes the card in the middle of a transition. */
+/* Three cards on 12 columns with a gap of 2rem: each card has 4 columns until one opens to 5 and the other two share 7. Each card keeps the width of 5 columns; a folded card is clipped by --fold and the cards after it move, so no layout runs during the transition. Only the weights of the first two cards change over time and all the rest comes from them, so the gaps stay constant, also when the cursor changes the card in the middle of a transition. */
 @utility accordion {
-  --first: 1;
-  --second: 0;
+  --first: 0.3333;
+  --second: 0.3333;
   --fold: 0px;
   transition-property: --first, --second;
 
@@ -201,6 +202,7 @@
   --trim: calc((1 - var(--weight)) * var(--fold));
   --pan: calc(var(--trim) / -2);
   --shift: 0px;
+  --turn: clamp(0, var(--weight) * 1.5 - 0.5, 1);
   --shown: clamp(0, var(--weight) * 2 - 1, 1);
   --settle: calc((1 - var(--shown)) * 1rem);
   --measure: min(var(--container-case-title), 100% - var(--fold));
@@ -238,7 +240,7 @@
 }
 
 @utility veil {
-  background-image: linear-gradient(calc(180deg + var(--weight) * 90deg), transparent calc((100% - var(--shade)) * var(--weight)), black);
+  background-image: linear-gradient(calc(180deg + var(--turn) * 90deg), transparent calc((100% - var(--shade)) * var(--turn)), black);
 }
 
 @utility docked {

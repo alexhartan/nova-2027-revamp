@@ -67,7 +67,7 @@ const cards = studies.map(({ photo, video, ...study }) => {
                   disablepictureinpicture
                   preload="none"
                   aria-hidden="true"
-                  class="absolute inset-0 size-full object-cover opacity-0 data-live:animate-arrive data-live:opacity-(--shown)"
+                  class="absolute inset-0 size-full object-cover opacity-0 data-live:opacity-(--shown)"
                 >
                   {sources.map((source) => (
                     <source {...source} />
@@ -108,19 +108,19 @@ const cards = studies.map(({ photo, video, ...study }) => {
     }
   });
 
-  const previews = document.querySelectorAll<HTMLVideoElement>('[data-preview]');
-
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        const preview = target as HTMLVideoElement;
-        if (isIntersecting) preview.play().catch(() => {});
-        else preview.pause();
-      }
-    });
-    for (const preview of previews) {
+    for (const preview of document.querySelectorAll<HTMLVideoElement>('[data-preview]')) {
+      const card = preview.closest('li');
+      const play = () => {
+        if (getComputedStyle(preview).opacity === '0') preview.currentTime = 0;
+        preview.play().catch(() => {});
+      };
+      const pause = () => preview.pause();
       preview.addEventListener('playing', () => (preview.dataset.live = ''), { once: true });
-      observer.observe(preview);
+      card?.addEventListener('pointerenter', ({ pointerType }) => pointerType === 'mouse' && play());
+      card?.addEventListener('pointerleave', pause);
+      card?.addEventListener('focusin', ({ target }) => (target as Element).matches(':focus-visible') && play());
+      card?.addEventListener('focusout', pause);
     }
   }
 </script>

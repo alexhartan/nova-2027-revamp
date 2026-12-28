@@ -45,4 +45,5 @@ const defaults = await getEntry('defaults', scene);
     </div>
   </section>
   <slot />
+  {scene === 'orb' && <div data-dwell class="staged:h-dwell absolute"></div>}
 </div>

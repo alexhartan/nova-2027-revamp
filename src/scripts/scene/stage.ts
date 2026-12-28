@@ -18,6 +18,8 @@ export interface Renderer {
 
 export type Mount = (canvas: HTMLCanvasElement, section: HTMLElement) => Promise<void>;
 
+export const runwayOf = (section: HTMLElement) => section.offsetHeight - (section.querySelector<HTMLElement>('[data-dwell]')?.offsetHeight ?? 0);
+
 export const mountStage = async (
   canvas: HTMLCanvasElement,
   section: HTMLElement,
@@ -36,9 +38,12 @@ export const mountStage = async (
   let measured = 0;
   let rested = 0;
 
+  // The scene ends before the canvas lets go of the screen, so the white light has time to arrive after a fast scroll.
+  const distanceOf = () => runwayOf(section) - canvas.clientHeight;
+
   const scrolled = () => {
-    const { top, height } = section.getBoundingClientRect();
-    const distance = height - canvas.clientHeight;
+    const { top } = section.getBoundingClientRect();
+    const distance = distanceOf();
     return distance > 1 ? Math.min(Math.max(-top / distance, 0), 1) : 0;
   };
 
@@ -71,7 +76,7 @@ export const mountStage = async (
     rested = place >= 1 && !world.veiled ? rested + delta : 0;
     if (rested > COVERED) return;
     adapt(delta);
-    const leap = (place - world.scrolled) * (section.offsetHeight - canvas.clientHeight);
+    const leap = (place - world.scrolled) * distanceOf();
     if (place >= 1 && leap > canvas.clientHeight) world.jumpTo(place);
     world.scrolled = place;
     world.advance(Math.min(delta, 0.1));

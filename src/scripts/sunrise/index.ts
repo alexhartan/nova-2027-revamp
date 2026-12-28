@@ -1,7 +1,7 @@
 import { compile, createTexture, type Program } from '../scene/gl';
 import { clearing } from '../scene/clearing';
 import { mix } from '../scene/math';
-import { mountStage, type Mount, type Renderer } from '../scene/stage';
+import { mountStage, runwayOf, type Mount, type Renderer } from '../scene/stage';
 import { Dawn, DESIGN_WIDTH } from './dawn';
 import { settings } from './controls';
 import { particleFragmentShader, particleVertexShader, skyShader, vertexShader } from './shaders';
@@ -111,7 +111,7 @@ const createRenderer = async (
       textHeight = line?.parentElement?.clientHeight ?? height;
       const box = heading?.getBoundingClientRect();
       if (box) headingBox = [box.left - left, box.top - top - rise, box.right - left, box.bottom - top - rise];
-      dawn.resize(width, height, horizonTop, section.offsetHeight - height);
+      dawn.resize(width, height, horizonTop, runwayOf(section) - height);
       for (const { program, at } of scenery) {
         program.use();
         gl.uniform2f(at.view, width, height);

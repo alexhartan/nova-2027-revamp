@@ -74,8 +74,7 @@ cases:
         width: 106
       photo:
         image: ../../assets/cases/haas.png
-        focus: 37.2%
-        zoom: 1.118
+        focus: 50%
       video: haas
       kpi:
         value: 8x

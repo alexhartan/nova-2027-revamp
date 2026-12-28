@@ -24,7 +24,7 @@ const current = <Item extends { name: string; value: number }>(item: Item) => ({
   data-published={JSON.stringify(published)}
   data-originals={JSON.stringify(originals)}
   hidden
-  class="group motion-safe:animate-arrive"
+  class="group motion-safe:animate-arrive ease-out-soft in-data-daylight:not-open:invisible in-data-daylight:not-open:opacity-0 transition-all duration-300"
 >
   <summary class="text-label ease-out-soft relative flex h-8 cursor-pointer list-none items-center gap-1 px-1.5 sm:gap-1.5 sm:px-2 opacity-80 transition-opacity duration-200 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:opacity-100 [&::-webkit-details-marker]:hidden">
     Settings
