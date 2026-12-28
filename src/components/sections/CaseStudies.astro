@@ -76,12 +76,14 @@ const cards = studies.map(({ photo, video, ...study }) => {
               )}
             </div>
             <div class="veil ease-out-gentle absolute inset-0 opacity-(--heard) transition-opacity duration-300 motion-reduce:transition-none" />
-            <p class="absolute top-7.75 left-7.5 translate-y-(--settle) opacity-(--shown)">
-              <span class="font-heading text-case-kpi block">
-                <Amount value={kpi.value} />
-              </span>
-              <span class="text-case-kpi-label text-paper/80 max-w-caption mt-1 block font-medium text-balance">{kpi.label}</span>
-            </p>
+            <div class="ease-out-gentle absolute inset-0 opacity-(--heard) transition-opacity duration-300 motion-reduce:transition-none">
+              <p class="absolute top-7.75 left-7.5 translate-y-(--settle) opacity-(--shown)">
+                <span class="font-heading text-case-kpi block">
+                  <Amount value={kpi.value} />
+                </span>
+                <span class="text-case-kpi-label text-paper/80 max-w-caption mt-1 block font-medium text-balance">{kpi.label}</span>
+              </p>
+            </div>
             <div class="ease-out-gentle absolute inset-x-7.5 bottom-7.25 opacity-(--heard) transition-opacity duration-300 motion-reduce:transition-none">
               <Image
                 src={logo.image}

@@ -55,7 +55,7 @@ mission:
   statement: Nova understands your systems, connecting the people, processes, and code behind your business. Shared context, and gains that compound over time.
   cta:
     label: Nova's Impact
-    href: '#impact'
+    href: '#results'
 kpis:
   - value: 8x
     label: Efficiency in preempting and resolving issues

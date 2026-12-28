@@ -21,7 +21,7 @@ const BURST_START = 0.45;
 const BURST_END = 1.25;
 const DISCS_START = 0.4;
 // The glow stands on the bottom of the screen until the discs come into view. It is this many times taller when the orb leaves its dock and shrinks as the orb falls.
-const TALLEST = 2;
+const TALLEST = 1.5;
 const DAWN_SCREENS = 0.6;
 // The discs are never in view with more screens than this to scroll until the impact.
 const FARTHEST = 2;
