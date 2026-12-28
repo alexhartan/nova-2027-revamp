@@ -1,4 +1,5 @@
 ---
+import { getEntry } from 'astro:content';
 import type { ControlGroup } from '../../scripts/scene/controls';
 import Chevron from './Chevron.astro';
 import PanelButton from './PanelButton.astro';
@@ -11,9 +12,20 @@ interface Props {
 }
 
 const { scene, groups } = Astro.props;
+const issues = 'https://github.com/alexhartan/nova-solex-revamp/issues/new';
+// The defaults that the panel saved to the repository take the place of the original values.
+const published = (await getEntry('defaults', scene))?.data ?? {};
+const originals = Object.fromEntries(groups.flatMap(({ colors = [], controls }) => [...colors, ...controls].map(({ name, value }) => [name, value])));
+const current = <Item extends { name: string; value: number }>(item: Item) => ({ ...item, value: published[item.name] ?? item.value });
 ---
 
-<details data-controls={scene} hidden class="group motion-safe:animate-arrive">
+<details
+  data-controls={scene}
+  data-published={JSON.stringify(published)}
+  data-originals={JSON.stringify(originals)}
+  hidden
+  class="group motion-safe:animate-arrive"
+>
   <summary class="text-label ease-out-soft relative flex h-8 cursor-pointer list-none items-center gap-1 px-1.5 sm:gap-1.5 sm:px-2 opacity-80 transition-opacity duration-200 before:absolute before:inset-x-0 before:-inset-y-1.5 hover:opacity-100 [&::-webkit-details-marker]:hidden">
     Settings
     <Chevron class="group-open:rotate-180" />
@@ -27,9 +39,9 @@ const { scene, groups } = Astro.props;
             <Chevron class="group-open/fold:rotate-180" />
           </summary>
           <fieldset aria-label={legend} class="pt-2 pb-3">
-            {colors.length > 0 && <Swatches colors={colors} />}
+            {colors.length > 0 && <Swatches colors={colors.map(current)} />}
             {controls.map((control) => (
-              <Slider {...control} />
+              <Slider {...current(control)} />
             ))}
           </fieldset>
         </details>
@@ -37,10 +49,10 @@ const { scene, groups } = Astro.props;
     </div>
     <div class="grid grid-cols-2 gap-2 p-4 pt-2">
       <PanelButton type="reset">Reset to default</PanelButton>
-      <PanelButton type="button" variant="solid" data-save>
+      <PanelButton type="button" variant="solid" data-save={issues}>
         <span class="group-data-saved/button:hidden">Save as default</span>
         <span role="status" class="not-group-data-saved/button:hidden">
-          Saved
+          Confirm on GitHub
         </span>
       </PanelButton>
     </div>

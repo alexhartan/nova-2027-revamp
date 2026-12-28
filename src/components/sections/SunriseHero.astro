@@ -1,5 +1,5 @@
 ---
-import type { CollectionEntry } from 'astro:content';
+import { getEntry, type CollectionEntry } from 'astro:content';
 import { Picture } from 'astro:assets';
 import artwork from '../../assets/hero-sunrise.png';
 import { dropStyle } from '../../scripts/orb/controls';
@@ -9,12 +9,13 @@ import Button from '../ui/Button.astro';
 type Props = CollectionEntry<'pages'>['data']['hero'] & { scene?: 'sunrise' | 'orb' };
 
 const { heading, lede, cta, scene = 'sunrise' } = Astro.props;
+const defaults = await getEntry('defaults', scene);
 ---
 
 <div
   data-scene
   class={scene === 'orb' ? 'motion-safe:not-noscript:not-data-static:h-tour' : 'motion-safe:not-noscript:not-data-static:h-scene'}
-  style={scene === 'orb' && `--drop: ${dropStyle()}`}
+  style={scene === 'orb' && `--drop: ${dropStyle(defaults?.data.dropLength)}`}
 >
   <section class="motion-safe:not-noscript:not-in-data-static:min-h-lvh staged:sticky staged:top-0 relative isolate min-h-svh overflow-hidden">
     <Backdrop scene={scene}>

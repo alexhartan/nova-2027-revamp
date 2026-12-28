@@ -53,4 +53,4 @@ export const controls = [...shared.filter(({ legend }) => legend !== 'Particles'
 
 export const settings = Object.assign(sharedSettings, defaults(star));
 
-export const dropStyle = () => `${settings.dropLength}lvh`;
+export const dropStyle = (length = settings.dropLength) => `${length}lvh`;

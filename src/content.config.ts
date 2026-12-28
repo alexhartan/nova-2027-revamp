@@ -1,5 +1,5 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const pages = defineCollection({
@@ -38,4 +38,10 @@ const pages = defineCollection({
     }),
 });
 
-export const collections = { pages };
+// The defaults of the settings panel for each scene. The workflow "Save the defaults" writes them.
+const defaults = defineCollection({
+  loader: file('./src/content/defaults.json'),
+  schema: z.record(z.string(), z.number()),
+});
+
+export const collections = { pages, defaults };

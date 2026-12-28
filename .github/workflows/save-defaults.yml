@@ -1,0 +1,42 @@
+name: Save the defaults
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  save:
+    if: github.event.issue.user.login == github.repository_owner && startsWith(github.event.issue.title, 'Save defaults:')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BODY: ${{ github.event.issue.body }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Write the settings to main
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch --quiet origin main
+            git reset --quiet --hard origin/main
+            node .github/scripts/save-defaults.mjs
+            git diff --quiet && exit 0
+            git commit --quiet --all --message 'Save new defaults from the settings panel'
+            git push origin HEAD:main && exit 0
+          done
+          exit 1
+      - name: Deploy
+        run: gh workflow run deploy.yml --ref main
+      - name: Close the issue
+        run: gh issue close "$ISSUE" --comment 'Saved. The new defaults are live on all devices in one to two minutes.'
