@@ -1,9 +1,12 @@
 const MAX_PIXELS = 2_600_000;
 const MIN_QUALITY = 0.45;
 const SLOW_FRAME = 1 / 45;
+// The next section covers the canvas this many seconds after the end of the scene.
+const COVERED = 1.5;
 
 export interface World {
   scrolled: number;
+  readonly veiled?: boolean;
   jumpTo: (scrolled: number) => void;
   advance: (delta: number) => void;
 }
@@ -31,6 +34,7 @@ export const mountStage = async (
   let quality = 1;
   let frameTime = 1 / 60;
   let measured = 0;
+  let rested = 0;
 
   const scrolled = () => {
     const { top, height } = section.getBoundingClientRect();
@@ -62,11 +66,16 @@ export const mountStage = async (
   const tick = (now: number) => {
     const delta = previous ? (now - previous) / 1000 : 1 / 60;
     previous = now;
+    frame = requestAnimationFrame(tick);
+    const place = scrolled();
+    rested = place >= 1 && !world.veiled ? rested + delta : 0;
+    if (rested > COVERED) return;
     adapt(delta);
-    world.scrolled = scrolled();
+    const leap = (place - world.scrolled) * (section.offsetHeight - canvas.clientHeight);
+    if (place >= 1 && leap > canvas.clientHeight) world.jumpTo(place);
+    world.scrolled = place;
     world.advance(Math.min(delta, 0.1));
     renderer.draw();
-    frame = requestAnimationFrame(tick);
   };
 
   const sync = () => {

@@ -6,7 +6,6 @@ import Header from '../components/sections/Header.astro';
 import Kpi from '../components/sections/Kpi.astro';
 import Mission from '../components/sections/Mission.astro';
 import OrbitSteps from '../components/sections/OrbitSteps.astro';
-import SocialProof from '../components/sections/SocialProof.astro';
 import WavesOrbHero from '../components/sections/WavesOrbHero.astro';
 import ControlPanel from '../components/ui/ControlPanel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -28,8 +27,6 @@ const { title, description, scenes, hero, customers, journey, mission, kpis, cas
       <Mission {...mission} />
       <Kpi {kpis} />
     </WavesOrbHero>
-    <CaseStudies {...cases}>
-      <SocialProof {...customers} />
-    </CaseStudies>
+    <CaseStudies {...cases} />
   </main>
 </BaseLayout>

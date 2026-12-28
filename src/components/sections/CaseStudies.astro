@@ -24,22 +24,30 @@ const cards = studies.map(({ photo, video, ...study }) => {
 });
 ---
 
-<section id="results" aria-labelledby="results-label" class="bg-paper relative overflow-x-clip px-5 pt-43 pb-29 md:px-8">
-  <div class="max-w-cases mx-auto">
-    <h2 id="results-label" class="font-heading text-overline text-ink/50 mb-4.25 font-semibold uppercase">
-      {label}
+<div class="staged:-mt-arrival relative in-data-veiled:pointer-events-none">
+  <div id="results" class="staged:top-dawn absolute top-0"></div>
+  <section
+    data-cases
+    aria-labelledby="results-label"
+    class="bg-paper staged:sticky staged:top-0 ease-out-soft grid min-h-svh grid-cols-1 grid-rows-centered overflow-x-clip px-5 duration-200 in-data-veiled:opacity-0 in-data-veiled:transition-opacity md:px-8"
+  >
+    <h2
+      id="results-label"
+      class="font-heading text-overline text-ink/50 max-w-cases mx-auto mt-18 mb-4.25 w-full self-end overflow-hidden font-semibold uppercase"
+    >
+      <span class="ease-out-gentle block transition duration-800 in-data-veiled:translate-y-full in-data-veiled:duration-200">{label}</span>
     </h2>
-    <ul class="accordion @container grid gap-8 lg:grid-cols-12">
+    <ul class="accordion @container max-w-cases ease-out-soft mx-auto grid w-full gap-8 motion-safe:duration-500 lg:grid-cols-12">
       {cards.map(({ customer, title, href, logo, image, shade, frame, widths, sizes, sources, kpi }, index) => (
         <li
-          style={`--place: ${index + 1}; --shade: ${shade}`}
-          class="pleat h-case translate-x-(--shift) transition-transform delay-(--linger) duration-(--pace) ease-in-out-soft lg:col-span-5 lg:col-start-1 lg:row-start-1"
+          style={`--place: ${index + 1}; --stagger: ${150 + index * 110}ms; --shade: ${shade}`}
+          class="pleat h-case before:reach pointer-events-none relative translate-x-(--shift) before:pointer-events-auto before:absolute in-data-veiled:before:pointer-events-none lg:col-span-5 lg:col-start-1 lg:row-start-1"
         >
           <a
             href={href}
-            class="trim-case rounded-case bg-ink text-paper outline-paper -outline-offset-8 relative block h-full overflow-hidden delay-(--linger) duration-(--pace) ease-in-out-soft"
+            class="trim-case rounded-case bg-ink text-paper outline-paper -outline-offset-8 ease-out-gentle pointer-events-auto relative block h-full overflow-hidden transition delay-(--stagger) duration-800 in-data-veiled:pointer-events-none in-data-veiled:translate-y-10 in-data-veiled:scale-97 in-data-veiled:opacity-0 in-data-veiled:delay-0 in-data-veiled:duration-200"
           >
-            <div class="absolute inset-0 translate-x-(--pan) transition-transform delay-(--linger) duration-(--pace) ease-in-out-soft">
+            <div class="absolute inset-0 translate-x-(--pan)">
               <Picture
                 src={image}
                 alt=""
@@ -59,7 +67,7 @@ const cards = studies.map(({ photo, video, ...study }) => {
                   disablepictureinpicture
                   preload="none"
                   aria-hidden="true"
-                  class="absolute inset-0 size-full object-cover opacity-0 transition-opacity delay-(--cue) duration-(--cue-pace) ease-out-gentle data-live:opacity-(--shown)"
+                  class="absolute inset-0 size-full object-cover opacity-0 data-live:animate-arrive data-live:opacity-(--shown)"
                 >
                   {sources.map((source) => (
                     <source {...source} />
@@ -67,8 +75,8 @@ const cards = studies.map(({ photo, video, ...study }) => {
                 </video>
               )}
             </div>
-            <div class="veil absolute inset-0 delay-(--linger) duration-(--pace) ease-in-out-soft" />
-            <p class="absolute top-7.75 left-7.5 translate-y-(--settle) opacity-(--shown) transition delay-(--cue) duration-(--cue-pace) ease-out-gentle">
+            <div class="veil absolute inset-0" />
+            <p class="absolute top-7.75 left-7.5 translate-y-(--settle) opacity-(--shown)">
               <span class="font-heading text-case-kpi block">
                 <Amount value={kpi.value} />
               </span>
@@ -82,20 +90,24 @@ const cards = studies.map(({ photo, video, ...study }) => {
                 height={Math.round((logo.width * logo.image.height) / logo.image.width)}
                 {...(logo.image.format !== 'svg' && { densities: [1, 2, 3] })}
               />
-              <div class="trim bg-paper/20 mt-5 mb-4.75 h-px delay-(--linger) duration-(--pace) ease-in-out-soft" />
+              <div class="trim bg-paper/20 mt-5 mb-4.75 h-px" />
               <h3 class="font-heading text-case lg:text-case-fluid max-w-(--measure) font-medium">{title}</h3>
             </div>
           </a>
         </li>
       ))}
     </ul>
-    <div class="mt-8 invert">
-      <slot />
-    </div>
-  </div>
-</section>
+  </section>
+  <div class="staged:h-hold"></div>
+</div>
 
 <script>
+  document.querySelector('[data-cases]')?.addEventListener('focusin', ({ target }) => {
+    if (document.documentElement.matches('[data-veiled]') && (target as Element).matches(':focus-visible')) {
+      document.querySelector('#results')?.scrollIntoView();
+    }
+  });
+
   const previews = document.querySelectorAll<HTMLVideoElement>('[data-preview]');
 
   if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {

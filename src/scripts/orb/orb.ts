@@ -68,6 +68,8 @@ const CLEARANCE = 0.48;
 const SHINE_LIMIT = 0.8;
 // The header turns dark when the white light reaches it.
 const DAYLIGHT_FLOOD = 0.3;
+// The next section appears when the screen is white.
+const WHITE_FLOOD = 0.96;
 
 // Two fast waves in each direction, in shakes per second. The orb never moves more than one pixel.
 const TREMOR = 1;
@@ -106,6 +108,10 @@ export class Orb extends Dawn {
 
   override get daylight() {
     return this.plunge.flood > DAYLIGHT_FLOOD;
+  }
+
+  override get veiled() {
+    return this.plunge.flood < WHITE_FLOOD;
   }
 
   get focus() {

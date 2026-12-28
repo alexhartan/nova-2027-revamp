@@ -83,6 +83,11 @@ export class Dawn implements World {
     return this.front > DAYLIGHT_FRONT;
   }
 
+  // The next section waits behind the scene.
+  get veiled() {
+    return false;
+  }
+
   get textRise() {
     return TEXT_RISE * this.textJourney ** TEXT_EASE;
   }

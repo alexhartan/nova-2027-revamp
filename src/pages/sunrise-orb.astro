@@ -6,7 +6,6 @@ import Header from '../components/sections/Header.astro';
 import Kpi from '../components/sections/Kpi.astro';
 import Mission from '../components/sections/Mission.astro';
 import OrbitSteps from '../components/sections/OrbitSteps.astro';
-import SocialProof from '../components/sections/SocialProof.astro';
 import SunriseHero from '../components/sections/SunriseHero.astro';
 import ControlPanel from '../components/ui/ControlPanel.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -14,7 +13,7 @@ import { controls } from '../scripts/orb/controls';
 
 const page = await getEntry('pages', 'home');
 if (!page) throw new Error('Missing content entry: pages/home');
-const { title, description, scenes, hero, customers, journey, mission, kpis, cases } = page.data;
+const { title, description, scenes, hero, journey, mission, kpis, cases } = page.data;
 ---
 
 <BaseLayout title={title} description={description} canonical="/">
@@ -28,8 +27,6 @@ const { title, description, scenes, hero, customers, journey, mission, kpis, cas
       <Mission {...mission} />
       <Kpi {kpis} />
     </SunriseHero>
-    <CaseStudies {...cases}>
-      <SocialProof {...customers} />
-    </CaseStudies>
+    <CaseStudies {...cases} />
   </main>
 </BaseLayout>

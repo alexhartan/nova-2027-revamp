@@ -149,6 +149,7 @@ const createRenderer = async (
       section.toggleAttribute('data-dissolved', dawn.dissolve > 0.5);
       section.toggleAttribute('data-gone', dawn.dissolve >= 1);
       document.documentElement.toggleAttribute('data-daylight', dawn.daylight);
+      document.documentElement.toggleAttribute('data-veiled', dawn.veiled);
       drawText?.();
     },
   };
